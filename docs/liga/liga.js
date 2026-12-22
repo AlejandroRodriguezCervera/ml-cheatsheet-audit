@@ -16,10 +16,10 @@ const day = (iso) => {
   return d.toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '')
 }
 const UNITS = {
-  electricity_demand: ['GWh', 1e-3, 0], spot_price: ['€/MWh', 1, 0], wind_power: ['GWh', 1e-3, 0], solar_power: ['GWh', 1e-3, 0],
-  hydro_power: ['GWh', 1e-3, 0], gas_power: ['GWh', 1e-3, 0], no2: ['µg/m³', 1, 0],
+  parked_noon: ['% de plazas ocupadas', 1, 0], parked_night: ['% de plazas ocupadas', 1, 0], complaints: ['avisos', 1, 0],
+  complaints_furniture: ['avisos', 1, 0], complaints_bins: ['avisos', 1, 0], temperature: ['°C', 1, 1], wind_speed: ['m/s', 1, 1],
 }
-let data, season, matchday, stadium = 'electricity_demand', star = 'chronos'
+let data, season, matchday, stadium = 'complaints', star = 'chronos'
 
 const live = () => data.seasons.some((s) => s.phase === 'live' && s.table.some((r) => r.played))
 function banner() {
@@ -119,7 +119,7 @@ const rules = () => [el('h1', { textContent: 'REGLAMENTO' }),
     ['c', '«Combinado» es la mediana de los otros once.'],
     ['r', 'La pretemporada se calculó después de los hechos, aunque sin mirar el futuro. La temporada se predice antes y queda fechada en GitHub.'],
   ].map(([c, t]) => el('p', { className: c, textContent: t })),
-  el('p', { textContent: 'Datos: Red Eléctrica (apidatos) y Ayuntamiento de Madrid.' })]
+  el('p', { textContent: 'Datos: Ayuntamiento de Madrid y EMT.' })]
 
 const PAGES = { 201: standings, 202: results, 203: tomorrow, 205: rules }
 function show() {

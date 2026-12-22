@@ -15,6 +15,7 @@ import pandas as pd
 from .sources import RAW, ROOT, keys, number, read
 
 MAX_ROWS = 12_000
+HOLIDAYS = ["01-01", "01-06", "03-19", "04-02", "04-03", "05-01", "05-02", "05-15"]  # Madrid, first nine months of 2026
 OUT = ROOT / "data" / "benchmark" / "tabular"
 MONTHS = dict(
     zip(
@@ -571,29 +572,14 @@ def neighbourhood_income():
     return features.assign(target=target).reset_index(drop=True)
 
 
-@task("reg", "How much NO2 will there be, given the weather?", "Air quality and weather 2019-26")
-def no2_weather():
-    def daily(prefix: str) -> pd.DataFrame:
-        d = pd.concat([read(k) for k in keys(prefix)], ignore_index=True)
-        d = d[number(d["ANO"]) >= 2019]
-        long = d.melt(["ESTACION", "MAGNITUD", "ANO", "MES"], [f"D{i:02d}" for i in range(1, 32)], "day", "value")
-        long["when"] = pd.to_datetime(
-            dict(year=number(long["ANO"]), month=number(long["MES"]), day=number(long["day"].str[1:])), errors="coerce"
-        )
-        long["value"] = number(long["value"])
-        return long[long["when"].notna()].assign(station=number(long["ESTACION"]), magnitude=number(long["MAGNITUD"]))
-
-    air = daily("aire_")
-    air = air[(air["magnitude"] == 8) & (air["value"] > 0)].drop_duplicates(["when", "station"])
-    met = daily("meteo_").groupby(["when", "magnitude"])["value"].mean().unstack()
-    met.columns = [f"m{int(c)}" for c in met.columns]
-    met = met.loc[:, met.notna().mean() > 0.5]
-    out = air[["when", "station", "value"]].merge(met.reset_index(), on="when")
-    # Same-day weather is shared by all stations, so whole days go to one side of the split.
-    extra = dict(month=out["when"].dt.month, weekday=out["when"].dt.dayofweek, year=out["when"].dt.year)
-    return out.drop(columns=["when", "value"]).assign(
-        **extra, station="s" + out["station"].astype(int).astype(str), target=np.log(out["value"]),
-        __group__=out["when"].astype(str),
+@task("reg", "How many people will ride this bus line in this hour?", "EMT bus demand 2026")
+def bus_riders():
+    d = read("viajeros_2026")
+    when = pd.to_datetime(d["Fecha"])
+    return frame(
+        np.log1p(number(d["TotalViajeros"])), group=d["Fecha"], line="l" + d["Linea"],
+        hour=number(d["Franja"].str[1:]), day=when.dt.day, holiday=when.dt.strftime("%m-%d").isin(HOLIDAYS).astype(int),
+        **calendar(when),
     )  # fmt: skip
 
 

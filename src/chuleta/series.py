@@ -6,11 +6,11 @@ Every forecast in the benchmark starts after that date, so no model can have see
 
 from __future__ import annotations
 
-from datetime import date
+import re
 
+import numpy as np
 import pandas as pd
 
-from . import ree
 from .sources import RAW, ROOT, keys, number, read
 from .tasks import MONTHS, clean
 from .tasks import date as parse_date
@@ -18,44 +18,95 @@ from .tasks import date as parse_date
 PATH = ROOT / "data" / "benchmark" / "series.parquet"
 FIRST_ORIGIN = pd.Timestamp("2025-02-01")
 SETTINGS = {
-    "D": dict(horizon=14, season=7, origins=8),
-    "h": dict(horizon=24, season=24, origins=8),
-    "MS": dict(horizon=6, season=12, origins=5),
+    "D": dict(horizon=14, season=7, origins=8, history=90),
+    "h": dict(horizon=24, season=24, origins=8, history=24 * 28),
+    "MS": dict(horizon=6, season=12, origins=5, history=24),
 }
 
 
 def _long(name: str, freq: str, y: pd.Series) -> pd.DataFrame:
+    """Regular series. Gaps are filled and marked, so no forecast is ever judged on a filled value.
+
+    Hourly gaps copy the same hour of the week before; the others are joined with a straight line.
+    """
     y = y.sort_index().asfreq(freq)
-    # Long gaps (24 days of weather in December 2024, five closed months in 2020) all fall before the first
-    # forecast origin. After it only single steps are missing, such as the hour lost in March.
-    missing = y[FIRST_ORIGIN:].isna()
-    if (missing & missing.shift(fill_value=False)).any():
-        raise ValueError(f"{name}: a long gap inside the test period")
-    y = y.interpolate().dropna()
-    return pd.DataFrame({"series": name, "freq": freq, "ds": y.index, "y": y.to_numpy(float)})
+    missing = y.isna()
+    longest = missing[FIRST_ORIGIN:].groupby((~missing).cumsum()).sum().max()
+    if longest > {"D": 7, "h": 72, "MS": 0}[freq]:
+        raise ValueError(f"{name}: a gap of {longest} steps inside the test period")
+    if freq == "h":
+        y = y.fillna(y.shift(24 * 7))
+    y = y.interpolate().to_numpy(float)
+    return pd.DataFrame({"series": name, "freq": freq, "ds": missing.index, "y": y, "filled": missing.to_numpy()})
 
 
-def _cached(name: str, fetch) -> pd.DataFrame:
-    path = RAW / f"ree_{name}.parquet"
-    if not path.exists():
-        RAW.mkdir(parents=True, exist_ok=True)
-        fetch(date(2021, 1, 1), date(2026, 12, 21)).to_parquet(path, index=False)
-    return pd.read_parquet(path)
+def _m30() -> list[pd.DataFrame]:
+    text = (RAW / "calle30.csv").read_text(encoding="utf-8")
+    row = r"<Fecha>([\d/]+)</Fecha><UsuariosCalle30>(\d+) .*?<velocidadMedia>([\d.]+) "
+    d = pd.DataFrame(re.findall(row, text), columns=["ds", "vehicles", "speed"])
+    d = d.set_index(pd.to_datetime(d["ds"], format="%d/%m/%Y"))[["vehicles", "speed"]].astype(float).sort_index()
+    return [_long("m30_vehicles", "D", d["vehicles"]["2019":]), _long("m30_speed", "D", d["speed"]["2019":])]
 
 
-def _ree() -> list[pd.DataFrame]:
-    out = [_long("electricity_demand", "D", _cached("demand", ree.demand).set_index("ds")["y"])]
-    generation = _cached("generation", ree.generation).pivot_table(index="ds", columns="title", values="y")
-    names = {
-        "Eólica": "wind_power", "Solar fotovoltaica": "solar_power", "Hidráulica": "hydro_power",
-        "Nuclear": "nuclear_power", "Ciclo combinado": "gas_power", "Cogeneración": "cogeneration",
-    }  # fmt: skip
-    out += [_long(new, "D", generation[old]) for old, new in names.items()]
-    price = _cached("prices", ree.prices).pivot_table(index="ds", columns="title", values="y")
-    out.append(_long("spot_price", "D", price["spot"].resample("D").mean()))
-    recent = price[price.index >= "2024-12-01"]
-    out += [_long("spot_price_hourly", "h", recent["spot"]), _long("home_price_hourly", "h", recent["pvpc"])]
-    return out
+def _buses() -> list[pd.DataFrame]:
+    d = pd.concat([read(k) for k in keys("viajeros_")], ignore_index=True)
+    d["ds"], d["hour"], d["n"] = pd.to_datetime(d["Fecha"]), number(d["Franja"].str[1:]), number(d["TotalViajeros"])
+    recent = d[d["ds"] >= "2024-12-01"]
+    return [
+        _long("bus_riders", "D", d.groupby("ds")["n"].sum()),
+        _long("night_bus_riders", "D", d[d["hour"] < 6].groupby("ds")["n"].sum()),
+        _long(
+            "bus_riders_hourly",
+            "h",
+            recent.groupby(recent["ds"] + pd.to_timedelta(recent["hour"] % 24, "h"))["n"].sum(),
+        ),
+    ]
+
+
+def parked(d: pd.DataFrame) -> pd.Series:
+    """Cars inside the public car parks, hour by hour, as a share of all their spaces (%)."""
+    d = d[["dateServ", "hour", "idParking", "freeParking", "parkingSpaces"]].apply(
+        lambda c: c if c.name == "dateServ" else number(c)
+    )
+    d = d[(d["freeParking"] >= 0) & (d["freeParking"] <= d["parkingSpaces"])]
+    d = d.assign(ds=pd.to_datetime(d["dateServ"]) + pd.to_timedelta(d["hour"], "h"))
+    d = d.drop_duplicates(["ds", "idParking"])
+    share = 100 * (1 - d["freeParking"] / d["parkingSpaces"])
+    return share.groupby(d["ds"]).mean()[share.groupby(d["ds"]).size() >= 15]
+
+
+def _parking() -> list[pd.DataFrame]:
+    y = parked(pd.concat([read(k) for k in keys("parking_")], ignore_index=True))
+    at = lambda hour: y[y.index.hour == hour].rename(lambda t: t.normalize())
+    return [_long("parked_hourly", "h", y), _long("parked_noon", "D", at(12)), _long("parked_night", "D", at(3))]
+
+
+COMPLAINTS = {
+    "complaints": "", "complaints_furniture": "retirada de elementos", "complaints_bins": "contenedores",
+    "complaints_lights": "alumbrado",
+}  # fmt: skip
+
+
+def complaints(d: pd.DataFrame) -> pd.DataFrame:
+    """Reports by neighbours per day: all of them and a few topics."""
+    when, topic = (
+        pd.to_datetime(d["FECHA_DE_RECEPCION"], format="%d/%m/%Y", errors="coerce"),
+        clean(d["CATEGORIA_NIVEL1"]),
+    )
+    topics = {**COMPLAINTS, "pests": "plagas|ratas", "potholes": "calzadas"}
+    return pd.DataFrame(
+        {k: when[topic.str.contains(v, na=v == "")].value_counts() for k, v in topics.items()}
+    ).sort_index()
+
+
+def _complaints() -> list[pd.DataFrame]:
+    d = pd.concat([complaints(read(k)) for k in keys("recibidos_")]).fillna(0)
+    d = d.groupby(level=0).sum()
+    months = d[["pests", "potholes"]][:"2026-11-30"].resample("MS").sum()
+    return [_long(k, "D", d[k]) for k in COMPLAINTS] + [
+        _long("pest_complaints", "MS", months["pests"]),
+        _long("pothole_complaints", "MS", months["potholes"]),
+    ]
 
 
 def _station_days(prefix: str, magnitudes: dict[int, str]) -> list[pd.DataFrame]:
@@ -148,9 +199,8 @@ def _monthly() -> list[pd.DataFrame]:
 
 
 def build() -> pd.DataFrame:
-    air = {8: "no2", 14: "ozone", 10: "pm10", 9: "pm25"}
     weather = {83: "temperature", 81: "wind_speed", 86: "humidity", 88: "solar_radiation"}
-    parts = _ree() + _station_days("aire_", air) + _station_days("meteo_", weather) + _crashes() + _monthly()
+    parts = _m30() + _buses() + _parking() + _complaints() + _station_days("meteo_", weather) + _crashes() + _monthly()
     df = pd.concat(parts, ignore_index=True)
     PATH.parent.mkdir(parents=True, exist_ok=True)
     df.to_parquet(PATH, index=False, compression="zstd")
@@ -159,15 +209,26 @@ def build() -> pd.DataFrame:
 
 def load() -> dict[str, tuple[str, pd.Series]]:
     df = pd.read_parquet(PATH)
-    return {name: (g["freq"].iloc[0], g.set_index("ds")["y"]) for name, g in df.groupby("series")}
+    out = {}
+    for name, g in df.groupby("series"):
+        y = g.set_index("ds")["y"]
+        y.attrs["filled"] = g["filled"].to_numpy().nonzero()[0].tolist()
+        out[name] = (g["freq"].iloc[0], y)
+    return out
 
 
 def origins(y: pd.Series, freq: str) -> list[int]:
-    """Evenly spaced forecast origins (positions of the first forecast step), all after January 2025."""
+    """Evenly spaced forecast origins (positions of the first forecast step), all after January 2025.
+
+    An origin whose horizon contains a filled value moves to the nearest clean window.
+    """
     s = SETTINGS[freq]
-    first = max(int(y.index.searchsorted(FIRST_ORIGIN)), 2 * s["season"])
+    first = max(int(y.index.searchsorted(FIRST_ORIGIN)), s["history"])
     last = len(y) - s["horizon"]
-    if last < first:
+    filled = np.zeros(len(y) + 1)
+    filled[y.attrs.get("filled", [])] = 1
+    clean_ = [o for o in range(first, last + 1) if not filled[o : o + s["horizon"]].any()]
+    if not clean_:
         return []
-    step = (last - first) / max(1, s["origins"] - 1)
-    return sorted({round(first + i * step) for i in range(s["origins"])})
+    wanted = np.linspace(first, last, s["origins"])
+    return sorted({min(clean_, key=lambda o: (abs(o - w), o)) for w in wanted.round()})

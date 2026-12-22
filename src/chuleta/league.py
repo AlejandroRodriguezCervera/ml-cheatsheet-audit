@@ -1,6 +1,6 @@
-"""The live league: every day each model predicts tomorrow's Spain, and they play football matches over it.
+"""The live league: every day each model predicts tomorrow's Madrid, and they play football matches over it.
 
-* A stadium is one real number per day (electricity demand, wind power, NO2 in Madrid...).
+* A stadium is one real number per day (parked cars, reports by neighbours, temperature...).
 * Every matchday each model meets one rival. In each stadium the model with the clearly smaller error scores
   a goal (at least 5 % smaller; closer than that nobody scores). More goals wins: 3 points, a draw is 1.
 * Twelve teams play a double round robin, so a season lasts 22 days.
@@ -20,22 +20,23 @@ import httpx
 import numpy as np
 import pandas as pd
 
-from . import ree, series
+from . import series
 from .sources import ROOT, number
 
 HOME = ROOT / "data" / "league"
 HISTORY, FORECASTS = HOME / "history.csv", HOME / "forecasts.csv"
 SITE = ROOT / "docs" / "data" / "league.json"
-AIR = "https://ciudadesabiertas.madrid.es/dynamicAPI/API/query/calair_tiemporeal_ult.csv?pageSize=20000"
+CATALOGUE = "https://datos.madrid.es/api/3/action/package_show?id="
+WEATHER = "https://ciudadesabiertas.madrid.es/dynamicAPI/API/query/meteo_tiemporeal_ult.csv?pageSize=20000"
 
 STADIUMS = {
-    "electricity_demand": "Demanda eléctrica",
-    "spot_price": "Precio de la luz",
-    "wind_power": "Eólica",
-    "solar_power": "Solar",
-    "hydro_power": "Hidráulica",
-    "gas_power": "Gas",
-    "no2": "NO2 en Madrid",
+    "parked_noon": "Parkings a mediodía",
+    "parked_night": "Parkings de noche",
+    "complaints": "Avisos de vecinos",
+    "complaints_furniture": "Muebles en la calle",
+    "complaints_bins": "Contenedores",
+    "temperature": "Temperatura",
+    "wind_speed": "Viento",
 }
 TEAMS = {
     "naive": "Semana pasada", "arima": "AutoARIMA", "ets": "ETS", "theta": "Theta", "prophet": "Prophet",
@@ -60,40 +61,58 @@ def seed_history() -> pd.DataFrame:
     return df[df["ds"] >= "2024-01-01"]
 
 
+def _get(url: str) -> httpx.Response:
+    response = httpx.get(url, timeout=300, follow_redirects=True)
+    response.raise_for_status()
+    return response
+
+
+def _csv(url: str, **options) -> pd.DataFrame:
+    return pd.read_csv(io.BytesIO(_get(url).content), dtype=str, encoding="utf-8-sig", **options)
+
+
+def _resources(dataset: str) -> list[dict]:
+    return [r for r in _get(CATALOGUE + dataset).json()["result"]["resources"] if r["format"] == "CSV"]
+
+
+def _parking(start: date, end: date) -> dict[str, pd.Series]:
+    months = {f"{d:%Y%m}" for d in pd.date_range(start, end)}
+    urls = [r["url"] for r in _resources("900032-0-emt-aparcamientos-plazas") if r["url"][-10:-4] in months]
+    y = series.parked(pd.concat([_csv(u) for u in urls], ignore_index=True))
+    at = lambda hour: y[y.index.hour == hour].rename(lambda t: t.normalize())
+    return {"parked_noon": at(12), "parked_night": at(3)}
+
+
+def _complaints(start: date, end: date) -> dict[str, pd.Series]:
+    wanted = {f"recibidos (SIC). {year}" for year in (start.year, end.year)}
+    urls = [r["url"] for r in _resources("212411-0-madrid-avisa") if any(w in r["description"] for w in wanted)]
+    columns = ["FECHA_DE_RECEPCION", "CATEGORIA_NIVEL1"]
+    d = pd.concat([_csv(u, sep=";", usecols=columns, on_bad_lines="skip") for u in urls], ignore_index=True)
+    counts = series.complaints(d).fillna(0)
+    return {name: counts[name] for name in series.COMPLAINTS if name in STADIUMS}
+
+
+def _weather(start: date, end: date) -> dict[str, pd.Series]:
+    d = _csv(WEATHER, sep=";")
+    hours = [f"{h:02d}" for h in range(1, 25)]
+    values = np.column_stack([number(d[f"H{h}"]).where(d[f"V{h}"] == "V") for h in hours])
+    d["ds"] = pd.to_datetime(d["ANO"] + "-" + d["MES"].str.zfill(2) + "-" + d["DIA"].str.zfill(2))
+    d["ok"] = np.isfinite(values).sum(axis=1) >= 18
+    d["y"] = np.where(d["ok"], np.nansum(values, axis=1) / np.maximum(1, np.isfinite(values).sum(axis=1)), np.nan)
+    out = {}
+    for code, name in ((83, "temperature"), (81, "wind_speed")):
+        stations = d[d["ok"] & (number(d["MAGNITUD"]) == code)].groupby("ds")["y"]
+        out[name] = stations.mean()[stations.count() >= 5]
+    return out
+
+
 def fetch_recent(start: date, end: date) -> pd.DataFrame:
     """Daily values between two dates from the live feeds. A source that is down is simply missing today."""
     rows = []
-
-    def add(name, y):
-        rows.append(pd.DataFrame({"ds": y.index, "series": name, "y": y.to_numpy(float)}))
-
-    def electricity():
-        add("electricity_demand", ree.demand(start, end).set_index("ds")["y"])
-        g = ree.generation(start, end).pivot_table(index="ds", columns="title", values="y")
-        names = {"Eólica": "wind_power", "Solar fotovoltaica": "solar_power", "Hidráulica": "hydro_power",
-                 "Ciclo combinado": "gas_power"}  # fmt: skip
-        for title, name in names.items():
-            add(name, g[title].dropna())
-
-    def price():
-        spot = ree.prices(start, end).query("title == 'spot'").set_index("ds")["y"].resample("D")
-        add("spot_price", spot.mean()[spot.count() >= 23])
-
-    def air():
-        response = httpx.get(AIR, timeout=90)
-        response.raise_for_status()
-        d = pd.read_csv(io.StringIO(response.content.decode("utf-8-sig")), sep=";", dtype=str)
-        d = d[number(d["MAGNITUD"]) == 8]
-        hours = [f"{h:02d}" for h in range(1, 25)]
-        values = np.column_stack([number(d[f"H{h}"]).where(d[f"V{h}"] == "V") for h in hours])
-        when = pd.to_datetime(d["ANO"] + "-" + d["MES"].str.zfill(2) + "-" + d["DIA"].str.zfill(2))
-        full = np.isfinite(values).sum(axis=1) >= 18
-        daily = pd.Series(np.nanmean(values[full], axis=1), when[full]).groupby(level=0)
-        add("no2", daily.mean()[daily.count() >= 12])
-
-    for source in (electricity, price, air):
+    for source in (_parking, _complaints, _weather):
         try:
-            source()
+            for name, y in source(start, end).items():
+                rows.append(pd.DataFrame({"ds": y.index, "series": name, "y": y.to_numpy(float)}))
         except (httpx.HTTPError, KeyError, ValueError) as error:
             print(f"warning: {source.__name__} unavailable: {error!r}")
     df = pd.concat(rows, ignore_index=True) if rows else pd.DataFrame(columns=["ds", "series", "y"])

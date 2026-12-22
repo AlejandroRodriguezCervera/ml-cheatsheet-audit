@@ -18,8 +18,8 @@ REPEATS = 3
 CURVE_ROWS = [50, 100, 250, 1000, 3000, 9000]
 CURVE_MODELS = ["dummy", "linear", "forest", "xgboost", "lightgbm", "catboost", "mlp", "tabicl"]
 CURVE_TASKS = [
-    "ambulance_transfer", "building_energy", "class_occupancy", "complaint_slow", "contract_sme",
-    "crash_hospital", "no2_weather", "shop_open", "tree_height", "wholesale_price",
+    "ambulance_transfer", "building_energy", "bus_riders", "class_occupancy", "complaint_slow", "contract_sme",
+    "crash_hospital", "shop_open", "tree_height", "wholesale_price",
 ]  # fmt: skip
 CURVE_BUDGET = 8.0
 SYNTH_MODELS = ["linear", "svm", "tree", "forest", "xgboost", "lightgbm", "mlp", "tabicl"]

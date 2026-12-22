@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import io
 import json
+import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -26,7 +27,12 @@ def download(source: dict) -> Path:
         with tmp.open("wb") as handle:
             for chunk in response.iter_bytes(1 << 20):
                 handle.write(chunk)
-    tmp.rename(path)
+    if "member" in source:  # one file of a ZIP archive
+        with zipfile.ZipFile(tmp) as archive:
+            path.write_bytes(archive.read(source["member"]))
+        tmp.unlink()
+    else:
+        tmp.rename(path)
     return path
 
 
@@ -42,7 +48,8 @@ def read(key: str, max_rows: int | None = None) -> pd.DataFrame:
         text = data.decode("utf-8-sig")
     except UnicodeDecodeError:
         text = data.decode("cp1252", errors="replace")
-    df = pd.read_csv(io.StringIO(text), sep=";", dtype="object", on_bad_lines="skip", nrows=max_rows)
+    sep = ";" if ";" in text.lstrip()[:200] else ","
+    df = pd.read_csv(io.StringIO(text), sep=sep, dtype="object", on_bad_lines="skip", nrows=max_rows)
     if sum(str(c).startswith("Unnamed") for c in df.columns) > df.shape[1] / 2:
         top = int((df.notna().mean(axis=1) > 0.5).argmax())  # a title sits above the real header
         df = df.iloc[top + 1 :].set_axis(df.iloc[top], axis=1).reset_index(drop=True)

@@ -1,5 +1,5 @@
 export const COPY = {
-  lead: 'Todo el que empieza en machine learning recibe la misma lista de reglas: para esto XGBoost, para aquello ARIMA. Las hemos puesto a examen con 78 problemas reales de Madrid y de la red eléctrica española.',
+  lead: 'Todo el que empieza en machine learning recibe la misma lista de reglas: para esto XGBoost, para aquello ARIMA. Las hemos puesto a examen con 78 problemas reales de Madrid.',
   key: 'Cada punto azul es un problema real. Si cae a la derecha, la regla acierta en ese problema; a la izquierda, falla. El punto rojo es la media y la raya roja, el margen de duda.',
   verdict: { confirmed: 'Correcto.', busted: 'Falso.', tie: 'Da igual.', unproven: 'Sin demostrar.' },
   rules: {
@@ -25,6 +25,6 @@ export const COPY = {
     beyond: { title: 'Lo que la nota no cuenta', text: '…' },
   },
   lab: { order: ['stretch', 'rows', 'interactions', 'useless', 'signal', 'nonlinear', 'drift', 'positives'], start: {}, notes: { stretch: '…', rows: '…', interactions: '…', useless: '…', signal: '…', nonlinear: '…', drift: '…', positives: '…' } },
-  series: { title: 'Compruébalo tú', start: 'electricity_demand', model: 'chronos' },
+  series: { title: 'Compruébalo tú', start: 'bus_riders', model: 'chronos' },
   method: ['…'],
 }

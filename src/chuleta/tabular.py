@@ -116,7 +116,9 @@ def _catboost(kind, p, seed):
 def _tabicl(kind, p, seed):
     from tabicl import TabICLClassifier, TabICLRegressor
 
-    return ordinal(_pick(TabICLClassifier, TabICLRegressor)(kind)(n_estimators=4, device="cpu", random_state=seed))
+    return ordinal(
+        _pick(TabICLClassifier, TabICLRegressor)(kind)(n_estimators=4, batch_size=1, device="cpu", random_state=seed)
+    )
 
 
 def _tabpfn(kind, p, seed):
@@ -127,7 +129,12 @@ def _tabpfn(kind, p, seed):
     # v2 is the last release whose weights need no personal licence key.
     return ordinal(
         cls.create_default_for_version(
-            ModelVersion.V2, n_estimators=4, device="cpu", random_state=seed, ignore_pretraining_limits=True
+            ModelVersion.V2,
+            n_estimators=4,
+            auto_scale_n_estimators=False,
+            device="cpu",
+            random_state=seed,
+            ignore_pretraining_limits=True,
         )
     )
 
