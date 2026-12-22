@@ -1,0 +1,1106 @@
+[
+ {
+  "key": "accidentes_2019",
+  "url": "https://datos.madrid.es/dataset/300228-0-accidentes-trafico-detalle/resource/300228-11-accidentes-trafico-detalle-csv/download/300228-11-accidentes-trafico-detalle-csv.csv",
+  "title": "Accidentes de tráfico de la ciudad de Madrid",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 10476199,
+  "sha256": "fb84dedf041455877914471a15e511788d063fbe009831d2ff2dc6dee372acb0"
+ },
+ {
+  "key": "accidentes_2020",
+  "url": "https://datos.madrid.es/dataset/300228-0-accidentes-trafico-detalle/resource/300228-8-accidentes-trafico-detalle-csv/download/300228-8-accidentes-trafico-detalle-csv.csv",
+  "title": "Accidentes de tráfico de la ciudad de Madrid",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 6571999,
+  "sha256": "8a323219451369a60c813c5b36eeedabfc3bcc05f0e81ae5468542e0c465add1"
+ },
+ {
+  "key": "accidentes_2021",
+  "url": "https://datos.madrid.es/dataset/300228-0-accidentes-trafico-detalle/resource/300228-33-accidentes-trafico-detalle-csv/download/300228-33-accidentes-trafico-detalle-csv.csv",
+  "title": "Accidentes de tráfico de la ciudad de Madrid",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 8444609,
+  "sha256": "3dbd3103d139c6744e72539ad691023d18cf24551a88cccb4570bfb946e3ec3a"
+ },
+ {
+  "key": "accidentes_2022",
+  "url": "https://datos.madrid.es/dataset/300228-0-accidentes-trafico-detalle/resource/300228-5-accidentes-trafico-detalle-csv/download/300228-5-accidentes-trafico-detalle-csv.csv",
+  "title": "Accidentes de tráfico de la ciudad de Madrid",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 9480926,
+  "sha256": "4f84f8ec350f7064eff37bc8a6eeddd67630229e6daabf73191ced923da8f05a"
+ },
+ {
+  "key": "accidentes_2023",
+  "url": "https://datos.madrid.es/dataset/300228-0-accidentes-trafico-detalle/resource/300228-3-accidentes-trafico-detalle-csv/download/300228-3-accidentes-trafico-detalle-csv.csv",
+  "title": "Accidentes de tráfico de la ciudad de Madrid",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 9777555,
+  "sha256": "a803605419b83faf63687fad5c7c0339544a6d7b4388b171f1f93969d75220a3"
+ },
+ {
+  "key": "accidentes_2024",
+  "url": "https://datos.madrid.es/dataset/300228-0-accidentes-trafico-detalle/resource/300228-2-accidentes-trafico-detalle-csv/download/300228-2-accidentes-trafico-detalle-csv.csv",
+  "title": "Accidentes de tráfico de la ciudad de Madrid",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 9513218,
+  "sha256": "88c588bd6ac2b4d8181f4de945e0234117063de35a61582cb6d99902314ce7e6"
+ },
+ {
+  "key": "accidentes_2025",
+  "url": "https://datos.madrid.es/dataset/300228-0-accidentes-trafico-detalle/resource/300228-1-accidentes-trafico-detalle-csv/download/accidentes_trafico_policia_2025.csv",
+  "title": "Accidentes de tráfico de la ciudad de Madrid",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 9830519,
+  "sha256": "8cdb9dad299dea6770fa4a73c120a619a89c7bf9e4693174d209ea39a013635d"
+ },
+ {
+  "key": "accidentes_2026",
+  "url": "https://datos.madrid.es/dataset/300228-0-accidentes-trafico-detalle/resource/300228-34-accidentes-trafico-detalle/download/accidentes-trafico-pmm-octubre-2026.csv",
+  "title": "Accidentes de tráfico de la ciudad de Madrid",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 8442622,
+  "sha256": "8efdc93c9deccedbb02885073c28756f5332c212333b275c9201fa3f06b5c824"
+ },
+ {
+  "key": "samur_2024",
+  "url": "https://datos.madrid.es/dataset/300178-0-samur-activaciones/resource/300178-2-samur-activaciones-csv/download/300178-2-samur-activaciones-csv.csv",
+  "title": "Activaciones del SAMUR-Protección Civil",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 10368890,
+  "sha256": "a48159bdb5125472434be4ead559f50cf7e1224e4130e008d1056c08659961ad"
+ },
+ {
+  "key": "samur_2025",
+  "url": "https://datos.madrid.es/dataset/300178-0-samur-activaciones/resource/300178-3-samur-activaciones-csv/download/300178-3-samur-activaciones-csv.csv",
+  "title": "Activaciones del SAMUR-Protección Civil",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 10607874,
+  "sha256": "158998836fe5a516a5f7df78bed357e12711eca3273a6c8e438d9bc31e61cf54"
+ },
+ {
+  "key": "samur_2023",
+  "url": "https://datos.madrid.es/dataset/300178-0-samur-activaciones/resource/300178-4-samur-activaciones-csv/download/300178-4-samur-activaciones-csv.csv",
+  "title": "Activaciones del SAMUR-Protección Civil",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 10440976,
+  "sha256": "4a3917cba11a6a8506510292f14c591675c152be690caa7c1e6f3201aed4ef4a"
+ },
+ {
+  "key": "samur_2022",
+  "url": "https://datos.madrid.es/dataset/300178-0-samur-activaciones/resource/300178-5-samur-activaciones-csv/download/300178-5-samur-activaciones-csv.csv",
+  "title": "Activaciones del SAMUR-Protección Civil",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 10072653,
+  "sha256": "b4e8752b1f9ece6537bf5e660eb5229c44f7d9f66ae19831f1d34d6040a88597"
+ },
+ {
+  "key": "samur_2021",
+  "url": "https://datos.madrid.es/dataset/300178-0-samur-activaciones/resource/300178-6-samur-activaciones-csv/download/300178-6-samur-activaciones-csv.csv",
+  "title": "Activaciones del SAMUR-Protección Civil",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 8648551,
+  "sha256": "c72a357d5174d383070b125a53b2c2fae50d4053be67a0dd959126f2ccc9eede"
+ },
+ {
+  "key": "samur_2020",
+  "url": "https://datos.madrid.es/dataset/300178-0-samur-activaciones/resource/300178-10-samur-activaciones-csv/download/300178-10-samur-activaciones-csv.csv",
+  "title": "Activaciones del SAMUR-Protección Civil",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 7645096,
+  "sha256": "4e8d68cf0304a2bf7d5a3eb7689bd759b1f6df274feeb21c2f99b3b09146ef57"
+ },
+ {
+  "key": "samur_2019",
+  "url": "https://datos.madrid.es/dataset/300178-0-samur-activaciones/resource/300178-11-samur-activaciones-csv/download/300178-11-samur-activaciones-csv.csv",
+  "title": "Activaciones del SAMUR-Protección Civil",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 9987394,
+  "sha256": "35d2c369ef4511cc04e8a7b039898886f2732e5b8d7480e13ec668244f4eff1b"
+ },
+ {
+  "key": "samur_2018",
+  "url": "https://datos.madrid.es/dataset/300178-0-samur-activaciones/resource/300178-13-samur-activaciones-csv/download/300178-13-samur-activaciones-csv.csv",
+  "title": "Activaciones del SAMUR-Protección Civil",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 9455777,
+  "sha256": "ebe641ab414790c90f9acfee46d843a6a5fbe93827fc9472ca5cd98119caaa34"
+ },
+ {
+  "key": "samur_2017",
+  "url": "https://datos.madrid.es/dataset/300178-0-samur-activaciones/resource/300178-14-samur-activaciones-csv/download/300178-14-samur-activaciones-csv.csv",
+  "title": "Activaciones del SAMUR-Protección Civil",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 9136331,
+  "sha256": "45edc063f47cc7f2641b118e6c99822b4b36b72d0c5896507f4015393932f714"
+ },
+ {
+  "key": "samur_2026",
+  "url": "https://datos.madrid.es/dataset/300178-0-samur-activaciones/resource/300178-21-samur-activaciones/download/transperencia-enero-_junio-2026.csv",
+  "title": "Activaciones del SAMUR-Protección Civil",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 5299872,
+  "sha256": "3441d60d7380b2c51efc1cccddf1154338202cecbb3886ee7c822474c2ee364f"
+ },
+ {
+  "key": "locales",
+  "url": "https://datos.madrid.es/dataset/200085-0-censo-locales/resource/200085-1-censo-locales/download/200085-0-censo-locales_2_20261222_063059.csv",
+  "title": "Censo de locales, sus actividades y terrazas de hostelería y restauración",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 89386645,
+  "sha256": "accb526f1f2b0412d847d068be843df38b3a794e6f9abe694cb672d9e90f1d41"
+ },
+ {
+  "key": "terrazas",
+  "url": "https://datos.madrid.es/dataset/200085-0-censo-locales/resource/200085-6-censo-locales/download/200085-0-censo-locales_5_20261222_064208.csv",
+  "title": "Censo de locales, sus actividades y terrazas de hostelería y restauración",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 5229564,
+  "sha256": "64228473f389465258068af37ced556dfd60672d73f4ff1980db1f6448a72237"
+ },
+ {
+  "key": "multas",
+  "url": "https://datos.madrid.es/dataset/210104-0-multas-circulacion-detalle/resource/210104-379-multas-circulacion-detalle/download/detallefebrero.csv",
+  "title": "Multas de circulación: detalle",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 53413674,
+  "sha256": "4f284e80e9b94ddd39ac13cbb5953f26ed0248c243c3422dfd1d7876e9819ba3"
+ },
+ {
+  "key": "contratos_2024",
+  "url": "https://datos.madrid.es/dataset/300253-0-contratos-actividad-menores/resource/300253-2-contratos-actividad-menores-csv/download/300253-2-contratos-actividad-menores-csv.csv",
+  "title": "Contratos menores",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 2508051,
+  "sha256": "bead0d9a4ac21eae6fdb9c2200ecdf6934391aca5eebf39ec09f4729281be473"
+ },
+ {
+  "key": "contratos_2023",
+  "url": "https://datos.madrid.es/dataset/300253-0-contratos-actividad-menores/resource/300253-4-contratos-actividad-menores-csv/download/300253-4-contratos-actividad-menores-csv.csv",
+  "title": "Contratos menores",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 2569745,
+  "sha256": "20cd4b23c00a55d6f77e3a00d222e46484b7bca86c1ed27f552ec4a500f26509"
+ },
+ {
+  "key": "contratos_2026",
+  "url": "https://datos.madrid.es/dataset/300253-0-contratos-actividad-menores/resource/300253-26-contratos-actividad-menores-csv/download/contratos_menores_2026.csv",
+  "title": "Contratos menores",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 1976008,
+  "sha256": "cc8a4c8f228f2cdfa4c3276c063aa1fa63ae88cce9d7b301c2e7eb9d4334b765"
+ },
+ {
+  "key": "contratos_2025",
+  "url": "https://datos.madrid.es/dataset/300253-0-contratos-actividad-menores/resource/300253-27-contratos-actividad-menores-csv/download/300253-27-contratos-actividad-menores-csv.csv",
+  "title": "Contratos menores",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 2462311,
+  "sha256": "80c838695081f2f2df8922f5a5105cc6993a9b321dc2bfdd670a48201797bab5"
+ },
+ {
+  "key": "hogares",
+  "url": "https://datos.madrid.es/dataset/429995-0-encuesta-hogares-madrid/resource/429995-1-encuesta-hogares-madrid/download/encuestahogareshogares.csv",
+  "title": "Encuesta a hogares de la ciudad de Madrid",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 2063722,
+  "sha256": "b02fe4d2229ba280419d841d0205125ebfff2211445d7755ab9ba1f141642157"
+ },
+ {
+  "key": "deportes_cerradas",
+  "url": "https://datos.madrid.es/dataset/300076-0-deportes-ocupacion/resource/300076-11-deportes-ocupacion-csv/download/oferta-y-ocupacion-clases-cerradas-y-entrenamientos-temporada-2025-2026.csv",
+  "title": "Deportes. Oferta y ocupación de plazas en actividades deportivas dirigidas",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 14347738,
+  "sha256": "a8e0c36c0ec405a911a8bc799442c21dfedb7be910b2011151a30df73b34659f"
+ },
+ {
+  "key": "avisos",
+  "url": "https://datos.madrid.es/dataset/212411-0-madrid-avisa/resource/212411-45-madrid-avisa-csv/download/212411-45-madrid-avisa-csv.csv",
+  "title": "Avisos ciudadanos",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 131208528,
+  "sha256": "9b90ea977f62a9bd470322540fcaedbcac6180db4925ec2ddc9c4c21f255ec69"
+ },
+ {
+  "key": "mercamadrid_2025",
+  "url": "https://datos.madrid.es/dataset/300357-0-mercamadrid-volumen-precio/resource/300357-0-mercamadrid-volumen-precio-csv/download/300357-0-mercamadrid-volumen-precio-csv.csv",
+  "title": "Mercamadrid: volumen y precio de productos comercializados",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 4259919,
+  "sha256": "c5bbc576e1181207980b15378d20ba4cfdc3a6547e5d5637d367105a2bd8fa84"
+ },
+ {
+  "key": "mercamadrid_2024",
+  "url": "https://datos.madrid.es/dataset/300357-0-mercamadrid-volumen-precio/resource/300357-1-mercamadrid-volumen-precio-csv/download/300357-1-mercamadrid-volumen-precio-csv.csv",
+  "title": "Mercamadrid: volumen y precio de productos comercializados",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 4252075,
+  "sha256": "735874c74f2d1f543c34ebbe30a631b151afd7f37464898d286b328b8b3b861c"
+ },
+ {
+  "key": "mercamadrid_2023",
+  "url": "https://datos.madrid.es/dataset/300357-0-mercamadrid-volumen-precio/resource/300357-4-mercamadrid-volumen-precio-csv/download/300357-4-mercamadrid-volumen-precio-csv.csv",
+  "title": "Mercamadrid: volumen y precio de productos comercializados",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 3903367,
+  "sha256": "3ac348e7dc7177c285c29f1c3a6d0f104d3fb465d43c6bc72062db96c4f7793d"
+ },
+ {
+  "key": "mercamadrid_2022",
+  "url": "https://datos.madrid.es/dataset/300357-0-mercamadrid-volumen-precio/resource/300357-6-mercamadrid-volumen-precio-csv/download/300357-6-mercamadrid-volumen-precio-csv.csv",
+  "title": "Mercamadrid: volumen y precio de productos comercializados",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 4431765,
+  "sha256": "6a3d6cf2fededae2a84d6a5b569c0e0c0357de6a0b2667e734d7d40501af4b18"
+ },
+ {
+  "key": "mercamadrid_2021",
+  "url": "https://datos.madrid.es/dataset/300357-0-mercamadrid-volumen-precio/resource/300357-8-mercamadrid-volumen-precio-csv/download/300357-8-mercamadrid-volumen-precio-csv.csv",
+  "title": "Mercamadrid: volumen y precio de productos comercializados",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 5121159,
+  "sha256": "a0041d7e53e0d960b5534850f8f30c10bb6a531e07d2e637bf1373f35c44c0ba"
+ },
+ {
+  "key": "mercamadrid_2020",
+  "url": "https://datos.madrid.es/dataset/300357-0-mercamadrid-volumen-precio/resource/300357-10-mercamadrid-volumen-precio-csv/download/300357-10-mercamadrid-volumen-precio-csv.csv",
+  "title": "Mercamadrid: volumen y precio de productos comercializados",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 5462786,
+  "sha256": "2100a6f64509f3f498777f900155b70d979ddb4ebc629b1c09e40d23889ac781"
+ },
+ {
+  "key": "mercamadrid_2019",
+  "url": "https://datos.madrid.es/dataset/300357-0-mercamadrid-volumen-precio/resource/300357-12-mercamadrid-volumen-precio-csv/download/300357-12-mercamadrid-volumen-precio-csv.csv",
+  "title": "Mercamadrid: volumen y precio de productos comercializados",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 5024481,
+  "sha256": "9f060b0fcea30255556511a434cdb95cb7b2d07916d6f48818baf5100a60418f"
+ },
+ {
+  "key": "mercamadrid_2026",
+  "url": "https://datos.madrid.es/dataset/300357-0-mercamadrid-volumen-precio/resource/300357-15-mercamadrid-volumen-precio/download/volpre2026.csv",
+  "title": "Mercamadrid: volumen y precio de productos comercializados",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 3111436,
+  "sha256": "117480735f90bb00c5c9798d7bafdac9ba42053f1e0a956680e8143a3823e21b"
+ },
+ {
+  "key": "partidos_2024",
+  "url": "https://datos.madrid.es/dataset/300257-0-deportes-colectivos-historico/resource/300257-14-deportes-colectivos-historico-csv/download/300257-14-deportes-colectivos-historico-csv.csv",
+  "title": "Deportes. Competiciones deportivas municipales de deportes colectivos. Temporadas anteriores",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 11326497,
+  "sha256": "90ba7d8c0740ac439d4e204538115937a4ba87b1de59c3ecac402d5bcdacb6a6"
+ },
+ {
+  "key": "clasif_2024",
+  "url": "https://datos.madrid.es/dataset/300257-0-deportes-colectivos-historico/resource/300257-1-deportes-colectivos-historico-csv/download/300257-1-deportes-colectivos-historico-csv.csv",
+  "title": "Deportes. Competiciones deportivas municipales de deportes colectivos. Temporadas anteriores",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 1882922,
+  "sha256": "71d37344e152c62c327343806c08f2bada70d552c29fec8ecf3919e10e2a230f"
+ },
+ {
+  "key": "grua_2023",
+  "url": "https://datos.madrid.es/dataset/300118-0-retirada-vehiculos-via-publica/resource/300118-0-retirada-vehiculos-via-publica-csv/download/300118-0-retirada-vehiculos-via-publica-csv.csv",
+  "title": "Retirada de vehículos en vía pública. Grúa municipal",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 3329209,
+  "sha256": "a7e18508869f85c11f503b16ceb102e627d704e8cfb0e72e1d855dcec4bb878a"
+ },
+ {
+  "key": "grua_2022",
+  "url": "https://datos.madrid.es/dataset/300118-0-retirada-vehiculos-via-publica/resource/300118-1-retirada-vehiculos-via-publica-csv/download/300118-1-retirada-vehiculos-via-publica-csv.csv",
+  "title": "Retirada de vehículos en vía pública. Grúa municipal",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 3447580,
+  "sha256": "b3eb9ddbabbb6dc315d7197f57527e3452ba463322e7b82c7f1022a1ff090ac2"
+ },
+ {
+  "key": "grua_2024",
+  "url": "https://datos.madrid.es/dataset/300118-0-retirada-vehiculos-via-publica/resource/300118-2-retirada-vehiculos-via-publica-csv/download/300118-2-retirada-vehiculos-via-publica-csv.csv",
+  "title": "Retirada de vehículos en vía pública. Grúa municipal",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 3020914,
+  "sha256": "ad3a2bf0065195049ae17cadac9aa90ff79acc23aa03aef69d8c8cfb1db4dbab"
+ },
+ {
+  "key": "grua_2020",
+  "url": "https://datos.madrid.es/dataset/300118-0-retirada-vehiculos-via-publica/resource/300118-4-retirada-vehiculos-via-publica-csv/download/300118-4-retirada-vehiculos-via-publica-csv.csv",
+  "title": "Retirada de vehículos en vía pública. Grúa municipal",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 2755806,
+  "sha256": "fadfccdfcc7db1e6bec87a260ad61445415e33f9363cc5d6168bc4ea3264c1b7"
+ },
+ {
+  "key": "grua_2021",
+  "url": "https://datos.madrid.es/dataset/300118-0-retirada-vehiculos-via-publica/resource/300118-5-retirada-vehiculos-via-publica-csv/download/300118-5-retirada-vehiculos-via-publica-csv.csv",
+  "title": "Retirada de vehículos en vía pública. Grúa municipal",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 3389854,
+  "sha256": "5fad686c9e2c1d19c170a092e343fae579746b99c0a98b7cbb8a624d5c57c0dd"
+ },
+ {
+  "key": "grua_2018",
+  "url": "https://datos.madrid.es/dataset/300118-0-retirada-vehiculos-via-publica/resource/300118-6-retirada-vehiculos-via-publica-csv/download/300118-6-retirada-vehiculos-via-publica-csv.csv",
+  "title": "Retirada de vehículos en vía pública. Grúa municipal",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 3469579,
+  "sha256": "f7eaa2adb11f2f1beb6feeb51d9209b7bc9fbefb71668c8bd532a262868db935"
+ },
+ {
+  "key": "grua_2017",
+  "url": "https://datos.madrid.es/dataset/300118-0-retirada-vehiculos-via-publica/resource/300118-7-retirada-vehiculos-via-publica-csv/download/300118-7-retirada-vehiculos-via-publica-csv.csv",
+  "title": "Retirada de vehículos en vía pública. Grúa municipal",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 3761298,
+  "sha256": "a5a68489582d796a7c5fcfaf8ddfdbd91d9571f493c51df75708e06710153381"
+ },
+ {
+  "key": "grua_2016",
+  "url": "https://datos.madrid.es/dataset/300118-0-retirada-vehiculos-via-publica/resource/300118-8-retirada-vehiculos-via-publica-csv/download/300118-8-retirada-vehiculos-via-publica-csv.csv",
+  "title": "Retirada de vehículos en vía pública. Grúa municipal",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 3426271,
+  "sha256": "7e4ddf51fed2f07076016761549119c41486ee41a3ceddebdbfde1e2e1817a6c"
+ },
+ {
+  "key": "grua_2019",
+  "url": "https://datos.madrid.es/dataset/300118-0-retirada-vehiculos-via-publica/resource/300118-48-retirada-vehiculos-via-publica-csv/download/300118-48-retirada-vehiculos-via-publica-csv.csv",
+  "title": "Retirada de vehículos en vía pública. Grúa municipal",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 3646990,
+  "sha256": "474d685bbdaad8cfab4579442d7201b6618ce30ed0ff56787459a816dc63b3ce"
+ },
+ {
+  "key": "m30_2024",
+  "url": "https://datos.madrid.es/dataset/300201-0-calle30-accidentes-historico/resource/300201-0-calle30-accidentes-historico-csv/download/300201-0-calle30-accidentes-historico-csv.csv",
+  "title": "Tráfico Calle 30. Histórico de incidencias y accidentes",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 710709,
+  "sha256": "a436ebe6a540bd16056c5aee2e7ce18ac4c6d0bcb661658968e3258d706c8a9c"
+ },
+ {
+  "key": "m30_2019",
+  "url": "https://datos.madrid.es/dataset/300201-0-calle30-accidentes-historico/resource/300201-6-calle30-accidentes-historico-csv/download/300201-6-calle30-accidentes-historico-csv.csv",
+  "title": "Tráfico Calle 30. Histórico de incidencias y accidentes",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 886933,
+  "sha256": "309dc1778f274bb72743c45babd4ac666817beb05be11d3531e128e805ec2711"
+ },
+ {
+  "key": "m30_2018",
+  "url": "https://datos.madrid.es/dataset/300201-0-calle30-accidentes-historico/resource/300201-8-calle30-accidentes-historico-csv/download/300201-8-calle30-accidentes-historico-csv.csv",
+  "title": "Tráfico Calle 30. Histórico de incidencias y accidentes",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 877725,
+  "sha256": "31881445d0a7ab5e7f2dec084e90dd40b63c484a7c1c3e0c075c94dac0952b50"
+ },
+ {
+  "key": "m30_2017",
+  "url": "https://datos.madrid.es/dataset/300201-0-calle30-accidentes-historico/resource/300201-10-calle30-accidentes-historico-csv/download/300201-10-calle30-accidentes-historico-csv.csv",
+  "title": "Tráfico Calle 30. Histórico de incidencias y accidentes",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 790578,
+  "sha256": "45ecaf02976e3666ec97133181b9d4cfbd0d79fb3cce9bb30efedd554250485f"
+ },
+ {
+  "key": "m30_2016",
+  "url": "https://datos.madrid.es/dataset/300201-0-calle30-accidentes-historico/resource/300201-11-calle30-accidentes-historico-csv/download/300201-11-calle30-accidentes-historico-csv.csv",
+  "title": "Tráfico Calle 30. Histórico de incidencias y accidentes",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 773077,
+  "sha256": "d7746b0316de43df5bef0c01d0356749a1cfbcf146a61e90f99495b527045a7f"
+ },
+ {
+  "key": "m30_2022",
+  "url": "https://datos.madrid.es/dataset/300201-0-calle30-accidentes-historico/resource/300201-13-calle30-accidentes-historico-csv/download/300201-13-calle30-accidentes-historico-csv.csv",
+  "title": "Tráfico Calle 30. Histórico de incidencias y accidentes",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 761908,
+  "sha256": "1ec5e95c0b132d7c598da32e9fcd59eb42250bd84ec4a8f27a07e33bab76efaf"
+ },
+ {
+  "key": "m30_2021",
+  "url": "https://datos.madrid.es/dataset/300201-0-calle30-accidentes-historico/resource/300201-16-calle30-accidentes-historico-csv/download/300201-16-calle30-accidentes-historico-csv.csv",
+  "title": "Tráfico Calle 30. Histórico de incidencias y accidentes",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 678393,
+  "sha256": "08bfae1fa4417914504857b27b4d63d69655fe7239be813671cbf60cba694272"
+ },
+ {
+  "key": "m30_2023",
+  "url": "https://datos.madrid.es/dataset/300201-0-calle30-accidentes-historico/resource/300201-17-calle30-accidentes-historico-csv/download/300201-17-calle30-accidentes-historico-csv.csv",
+  "title": "Tráfico Calle 30. Histórico de incidencias y accidentes",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 690810,
+  "sha256": "8ef7bce9fdeb4b30aa43474e57002cadd41047b4a31ba6d7c18f7e559c46749d"
+ },
+ {
+  "key": "m30_2020",
+  "url": "https://datos.madrid.es/dataset/300201-0-calle30-accidentes-historico/resource/300201-18-calle30-accidentes-historico-csv/download/300201-18-calle30-accidentes-historico-csv.csv",
+  "title": "Tráfico Calle 30. Histórico de incidencias y accidentes",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 642265,
+  "sha256": "d4463bbce5f66650b54cb6fce5317602a291c1cc125106a357583b97b3815c76"
+ },
+ {
+  "key": "m30_2025",
+  "url": "https://datos.madrid.es/dataset/300201-0-calle30-accidentes-historico/resource/300201-20-calle30-accidentes-historico/download/accidentes-2025.csv",
+  "title": "Tráfico Calle 30. Histórico de incidencias y accidentes",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 807004,
+  "sha256": "314a3f3e796b1a1809fe3541718249cc93938418619ebe29902c91002cb16a33"
+ },
+ {
+  "key": "tiques",
+  "url": "https://datos.madrid.es/dataset/300747-0-tiques-carga-descarga/resource/300747-3-tiques-carga-descarga-csv/download/300747-3-tiques-carga-descarga-csv.csv",
+  "title": "Servicio de Estacionamiento Regulado (SER). Carga y descarga. Tiques de estacionamiento en reservas de carga y descarga de mercancías en vía pública en la zona SER",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 42832152,
+  "sha256": "489f0d5e419f05f3e19295fdfd4fb571a0fc6f31599df98511cb0d1849da666f"
+ },
+ {
+  "key": "ser",
+  "url": "https://datos.madrid.es/dataset/300088-0-ser-autorizaciones/resource/300088-31-ser-autorizaciones/download/autorizacionesser_2026.csv",
+  "title": "Autorizaciones del Servicio de Estacionamiento Regulado (SER)",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 25567630,
+  "sha256": "f2fee865295c767196654c0bb4aa6055b0615d10909a6140fa53e0ebfee0d335"
+ },
+ {
+  "key": "meteo_2019",
+  "url": "https://datos.madrid.es/dataset/300351-0-meteorologicos-diarios/resource/300351-16-meteorologicos-diarios-csv/download/300351-16-meteorologicos-diarios-csv.csv",
+  "title": "Datos meteorológicos. Datos diarios desde 2019",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 321820,
+  "sha256": "6560ae2ba322e5d2f5ef5967e4640a8fa6d856b03c3e3000eda3f10299559ed5"
+ },
+ {
+  "key": "meteo_2020",
+  "url": "https://datos.madrid.es/dataset/300351-0-meteorologicos-diarios/resource/300351-13-meteorologicos-diarios-csv/download/300351-13-meteorologicos-diarios-csv.csv",
+  "title": "Datos meteorológicos. Datos diarios desde 2019",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 311001,
+  "sha256": "7d5d5fb0ec17fec18df6fa02484903d1c70394042374cca74d2e521c2bf4ec40"
+ },
+ {
+  "key": "meteo_2021",
+  "url": "https://datos.madrid.es/dataset/300351-0-meteorologicos-diarios/resource/300351-10-meteorologicos-diarios-csv/download/300351-10-meteorologicos-diarios-csv.csv",
+  "title": "Datos meteorológicos. Datos diarios desde 2019",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 299606,
+  "sha256": "8fc58eab5ba0ee8ced4c17e25508e84f5c0515d57b521bb9d7709053e59c2553"
+ },
+ {
+  "key": "meteo_2022",
+  "url": "https://datos.madrid.es/dataset/300351-0-meteorologicos-diarios/resource/300351-20-meteorologicos-diarios-csv/download/300351-20-meteorologicos-diarios-csv.csv",
+  "title": "Datos meteorológicos. Datos diarios desde 2019",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 194980,
+  "sha256": "42c9117fb025512d8f3b565b79cb6d41db63c38331e211a9d35a64e19aeadf6d"
+ },
+ {
+  "key": "meteo_2023",
+  "url": "https://datos.madrid.es/dataset/300351-0-meteorologicos-diarios/resource/300351-6-meteorologicos-diarios-csv/download/300351-6-meteorologicos-diarios-csv.csv",
+  "title": "Datos meteorológicos. Datos diarios desde 2019",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 236602,
+  "sha256": "450beec1a7aa4ea16ac8cf52acc2253bc5edb9be58ee89cf2480640a7aa3e8a9"
+ },
+ {
+  "key": "meteo_2024",
+  "url": "https://datos.madrid.es/dataset/300351-0-meteorologicos-diarios/resource/300351-0-meteorologicos-diarios-csv/download/300351-0-meteorologicos-diarios-csv.csv",
+  "title": "Datos meteorológicos. Datos diarios desde 2019",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 219304,
+  "sha256": "4bf4019efb5aa1657d4c36b10ba0d96a503b5a06292a3bb46b00eb752eada448"
+ },
+ {
+  "key": "meteo_2025",
+  "url": "https://datos.madrid.es/dataset/300351-0-meteorologicos-diarios/resource/300351-1-meteorologicos-diarios-csv/download/300351-0-meteorologicos-diarios_40_20261213_213506.csv",
+  "title": "Datos meteorológicos. Datos diarios desde 2019",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 723080,
+  "sha256": "064147e92385cb59a54b1212b867e3b6c0dad2a2f0ef0bee6aa6d1715f969c11"
+ },
+ {
+  "key": "aire_2024",
+  "url": "https://datos.madrid.es/dataset/201410-0-calidad-aire-diario/resource/201410-4-calidad-aire-diario-csv/download/diario24.csv",
+  "title": "Calidad del aire. Datos diarios desde 2001",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 286915,
+  "sha256": "6bb1ccf615437a394f32dba40b6e63f7d70f81d33366e7e52929351adb2e28a7"
+ },
+ {
+  "key": "aire_2023",
+  "url": "https://datos.madrid.es/dataset/201410-0-calidad-aire-diario/resource/201410-5-calidad-aire-diario-csv/download/201410-5-calidad-aire-diario-csv.csv",
+  "title": "Calidad del aire. Datos diarios desde 2001",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 292077,
+  "sha256": "73325dde7f6b2a9b218d39f78b940c587715df9707483abac99e0001cc9f40df"
+ },
+ {
+  "key": "aire_2021",
+  "url": "https://datos.madrid.es/dataset/201410-0-calidad-aire-diario/resource/201410-10-calidad-aire-diario-csv/download/diario21.csv",
+  "title": "Calidad del aire. Datos diarios desde 2001",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 307880,
+  "sha256": "1cb803d0fb9bcffc514c79c476eaa693b2dec52a9004fe3b8f02c702f6e2663a"
+ },
+ {
+  "key": "aire_2020",
+  "url": "https://datos.madrid.es/dataset/201410-0-calidad-aire-diario/resource/201410-14-calidad-aire-diario-csv/download/diario20.csv",
+  "title": "Calidad del aire. Datos diarios desde 2001",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 308898,
+  "sha256": "cf497398158919dee7a90ec0ad2eecfcec9233c0d38776be0e1b7ef5b25da4ec"
+ },
+ {
+  "key": "aire_2019",
+  "url": "https://datos.madrid.es/dataset/201410-0-calidad-aire-diario/resource/201410-17-calidad-aire-diario-csv/download/diario19.csv",
+  "title": "Calidad del aire. Datos diarios desde 2001",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 309650,
+  "sha256": "c0bbf7eec0b8cca67ff8dbe42ccd0333e50a8229736a22ae4ab3963e59f66aa3"
+ },
+ {
+  "key": "aire_2018",
+  "url": "https://datos.madrid.es/dataset/201410-0-calidad-aire-diario/resource/201410-20-calidad-aire-diario-csv/download/diario18.csv",
+  "title": "Calidad del aire. Datos diarios desde 2001",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 309377,
+  "sha256": "211e9461a290486e5b26e0e59e3476bdf0a2b15fc37486b46cfa0a2ebb21bea2"
+ },
+ {
+  "key": "aire_2017",
+  "url": "https://datos.madrid.es/dataset/201410-0-calidad-aire-diario/resource/201410-25-calidad-aire-diario-csv/download/201410-25-calidad-aire-diario-csv.csv",
+  "title": "Calidad del aire. Datos diarios desde 2001",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 511773,
+  "sha256": "977d2c1c368b335b2b5f1c8d4a7e9999efdeefb8187f4f11836c5b662f68ca9d"
+ },
+ {
+  "key": "aire_2016",
+  "url": "https://datos.madrid.es/dataset/201410-0-calidad-aire-diario/resource/201410-26-calidad-aire-diario-csv/download/201410-26-calidad-aire-diario-csv.csv",
+  "title": "Calidad del aire. Datos diarios desde 2001",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 511773,
+  "sha256": "a9d814be453ddc30a3f15ceb053087c8dd71b22b6283dc515ac1badb13d66bac"
+ },
+ {
+  "key": "aire_2015",
+  "url": "https://datos.madrid.es/dataset/201410-0-calidad-aire-diario/resource/201410-27-calidad-aire-diario-csv/download/201410-27-calidad-aire-diario-csv.csv",
+  "title": "Calidad del aire. Datos diarios desde 2001",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 511773,
+  "sha256": "89e99ecf6a4df7cddcc7140d391c39a555e09576f6f4c1e97c2fd96ebfc1f530"
+ },
+ {
+  "key": "aire_2022",
+  "url": "https://datos.madrid.es/dataset/201410-0-calidad-aire-diario/resource/201410-72-calidad-aire-diario-csv/download/201410-72-calidad-aire-diario-csv.csv",
+  "title": "Calidad del aire. Datos diarios desde 2001",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 306160,
+  "sha256": "6ccea252b38c116be0808d05f6f6c8da3defd7e7b2204d00db6c5345c83207b4"
+ },
+ {
+  "key": "aire_2025",
+  "url": "https://datos.madrid.es/dataset/201410-0-calidad-aire-diario/resource/201410-2-calidad-aire-diario-csv/download/201410-0-calidad-aire-diario_9_20261213_210351.csv",
+  "title": "Calidad del aire. Datos diarios desde 2001",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 932715,
+  "sha256": "6e1f5e43efc86e110d0ad5fb341fe54c0872623595c62f14a39b4296ec4c0cbb"
+ },
+ {
+  "key": "bomberos_2017",
+  "url": "https://datos.madrid.es/dataset/300177-0-bomberos-actuaciones/resource/300177-12-bomberos-actuaciones-csv/download/300177-12-bomberos-actuaciones-csv.csv",
+  "title": "Actuaciones del Cuerpo de Bomberos",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 5118,
+  "sha256": "9cd8938125b0a7f18f03e0ce1e284b27cd425e326eb9523d74fa38152b25ec04"
+ },
+ {
+  "key": "bomberos_2018",
+  "url": "https://datos.madrid.es/dataset/300177-0-bomberos-actuaciones/resource/300177-21-bomberos-actuaciones-csv/download/300177-21-bomberos-actuaciones-csv.csv",
+  "title": "Actuaciones del Cuerpo de Bomberos",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 11697,
+  "sha256": "5f04d541aa9405353e6f48f3ec13a3c8d9164fd18eafe9eb8765981148a933d3"
+ },
+ {
+  "key": "bomberos_2019",
+  "url": "https://datos.madrid.es/dataset/300177-0-bomberos-actuaciones/resource/300177-20-bomberos-actuaciones-csv/download/300177-20-bomberos-actuaciones-csv.csv",
+  "title": "Actuaciones del Cuerpo de Bomberos",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 11742,
+  "sha256": "f5c86d3c9ed5a4376809081ad96c1d3dc64890839d5b6e23c022ec4c047dfee8"
+ },
+ {
+  "key": "bomberos_2020",
+  "url": "https://datos.madrid.es/dataset/300177-0-bomberos-actuaciones/resource/300177-8-bomberos-actuaciones-csv/download/300177-8-bomberos-actuaciones-csv.csv",
+  "title": "Actuaciones del Cuerpo de Bomberos",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 11656,
+  "sha256": "5ead50dbc0df63601138393cf3906a9121b44d4f0b15fb06a9ebbfcd13f63afa"
+ },
+ {
+  "key": "bomberos_2021",
+  "url": "https://datos.madrid.es/dataset/300177-0-bomberos-actuaciones/resource/300177-17-bomberos-actuaciones-csv/download/300177-17-bomberos-actuaciones-csv.csv",
+  "title": "Actuaciones del Cuerpo de Bomberos",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 11801,
+  "sha256": "d7d8b1c95c910b8c618d12e0d08f0253fc833ce2f803e6802d1795fcc203b060"
+ },
+ {
+  "key": "bomberos_2022",
+  "url": "https://datos.madrid.es/dataset/300177-0-bomberos-actuaciones/resource/300177-6-bomberos-actuaciones-csv/download/300177-6-bomberos-actuaciones-csv.csv",
+  "title": "Actuaciones del Cuerpo de Bomberos",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 12033,
+  "sha256": "2557745d370641087de3d3ad6c080100c01968c59482332fb071208a4d75536b"
+ },
+ {
+  "key": "bomberos_2023",
+  "url": "https://datos.madrid.es/dataset/300177-0-bomberos-actuaciones/resource/300177-4-bomberos-actuaciones-csv/download/300177-4-bomberos-actuaciones-csv.csv",
+  "title": "Actuaciones del Cuerpo de Bomberos",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 12179,
+  "sha256": "826e8359d2c166a487b99b1be08459e6907d547eb7aa837f879d8fc2156d0211"
+ },
+ {
+  "key": "bomberos_2024",
+  "url": "https://datos.madrid.es/dataset/300177-0-bomberos-actuaciones/resource/300177-3-bomberos-actuaciones-csv/download/fichero-actuacionesbomberos_diciembre2024.csv",
+  "title": "Actuaciones del Cuerpo de Bomberos",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 12219,
+  "sha256": "5081f1242777cefc862d3d9b479e797faa560d011b24a25c399014296adfe6a2"
+ },
+ {
+  "key": "bomberos_2025",
+  "url": "https://datos.madrid.es/dataset/300177-0-bomberos-actuaciones/resource/300177-1-bomberos-actuaciones-csv/download/fichero-actuacionesbomberos_diciembre2025.csv",
+  "title": "Actuaciones del Cuerpo de Bomberos",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 12278,
+  "sha256": "7a5b9655281d8f3b5ce5c9139a08535cca1980d9f8a02668d104a1170c71e081"
+ },
+ {
+  "key": "bomberos_2026",
+  "url": "https://datos.madrid.es/dataset/300177-0-bomberos-actuaciones/resource/300177-0-bomberos-actuaciones-csv/download/fichero-actuacionesbomberos_noviembre2026.csv",
+  "title": "Actuaciones del Cuerpo de Bomberos",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 11353,
+  "sha256": "8193a3b29aa9d7e510ef5bb4c5ff421d5c04865321323da8179573c3e4973631"
+ },
+ {
+  "key": "residuos",
+  "url": "https://datos.madrid.es/dataset/300671-0-residuos-valdemingomez/resource/300671-0-residuos-valdemingomez-csv/download/ptv_entradas_residuos.csv",
+  "title": "Parque Tecnológico de Valdemingómez (PTV): entradas de residuos",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 2461529,
+  "sha256": "6a628c65ccd96acef3deb40c025431e447098446ad56a8f744ddcedaff402eb0"
+ },
+ {
+  "key": "energia_edif",
+  "url": "https://datos.madrid.es/dataset/300430-0-consumo-energia-edificios/resource/300430-0-consumo-energia-edificios-csv/download/datos-abiertos_consumo-energia-edificios.csv",
+  "title": "Consumo de energía en edificios municipales. Datos mensuales",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 10271599,
+  "sha256": "5000502dd48a4a4b9a9f42c464ab89eb873773abaf24a7b32c6b103fd1a13999"
+ },
+ {
+  "key": "abonos_2017",
+  "url": "https://datos.madrid.es/dataset/300085-0-deportes_abonos/resource/300085-13-deportes_abonos-csv/download/300085-13-deportes_abonos-csv.csv",
+  "title": "Deportes. Abonados en centros deportivos municipales",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 5201283,
+  "sha256": "f22d08cc1129119f666d05336ac6026b9dfc569ac2ea4fcbee91b9e37ad2d396"
+ },
+ {
+  "key": "abonos_2018",
+  "url": "https://datos.madrid.es/dataset/300085-0-deportes_abonos/resource/300085-12-deportes_abonos-csv/download/300085-12-deportes_abonos-csv.csv",
+  "title": "Deportes. Abonados en centros deportivos municipales",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 5186687,
+  "sha256": "4ec42177d023fbf95b82a025f86eddefdc2947ff0cd0b9f28714c696c60b395d"
+ },
+ {
+  "key": "abonos_2019",
+  "url": "https://datos.madrid.es/dataset/300085-0-deportes_abonos/resource/300085-10-deportes_abonos-csv/download/300085-10-deportes_abonos-csv.csv",
+  "title": "Deportes. Abonados en centros deportivos municipales",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 6340187,
+  "sha256": "5398e8e9d3a094e06cb482a92081f41a124bc2fe24dbde0e338fa0532797fc72"
+ },
+ {
+  "key": "abonos_2020",
+  "url": "https://datos.madrid.es/dataset/300085-0-deportes_abonos/resource/300085-9-deportes_abonos-csv/download/300085-9-deportes_abonos-csv.csv",
+  "title": "Deportes. Abonados en centros deportivos municipales",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 3062038,
+  "sha256": "a2012117e84f5fcbcec2774c5812be9778051cfe4d2d524d184efdda11d99349"
+ },
+ {
+  "key": "abonos_2021",
+  "url": "https://datos.madrid.es/dataset/300085-0-deportes_abonos/resource/300085-7-deportes_abonos-csv/download/300085-7-deportes_abonos-csv.csv",
+  "title": "Deportes. Abonados en centros deportivos municipales",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 4143500,
+  "sha256": "1f1c06f09aafb7d7d756110a4e164e6018d1a6143d32d66a7a65a5af12fb4754"
+ },
+ {
+  "key": "abonos_2022",
+  "url": "https://datos.madrid.es/dataset/300085-0-deportes_abonos/resource/300085-5-deportes_abonos-csv/download/300085-5-deportes_abonos-csv.csv",
+  "title": "Deportes. Abonados en centros deportivos municipales",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 5862173,
+  "sha256": "7dbe38a55f05ea863a757bffe85a6cb296d809453c68d9569d2644bccafab14b"
+ },
+ {
+  "key": "abonos_2023",
+  "url": "https://datos.madrid.es/dataset/300085-0-deportes_abonos/resource/300085-3-deportes_abonos-csv/download/300085-3-deportes_abonos-csv.csv",
+  "title": "Deportes. Abonados en centros deportivos municipales",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 7257154,
+  "sha256": "096804a2c12f86de663a2b7c8865189ac0d7eec2b5d7f2b599c53f24117b6843"
+ },
+ {
+  "key": "abonos_2024",
+  "url": "https://datos.madrid.es/dataset/300085-0-deportes_abonos/resource/300085-4-deportes_abonos-csv/download/300085-4-deportes_abonos-csv.csv",
+  "title": "Deportes. Abonados en centros deportivos municipales",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 7965856,
+  "sha256": "0605a625fb36bdffa35255f8b9e74c18cfb62c47bbdf333071a25d27597314a0"
+ },
+ {
+  "key": "abonos_2025",
+  "url": "https://datos.madrid.es/dataset/300085-0-deportes_abonos/resource/300085-18-deportes_abonos-csv/download/300085-18-deportes_abonos-csv.csv",
+  "title": "Deportes. Abonados en centros deportivos municipales",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 8000082,
+  "sha256": "c11f8dd6d67a74eda96c555b76aebe0dbee489279a0ab1765cb9945144060aeb"
+ },
+ {
+  "key": "abonos_2026",
+  "url": "https://datos.madrid.es/dataset/300085-0-deportes_abonos/resource/300085-20-deportes_abonos-csv/download/informe-de-abonados-en-vigor-2026.csv",
+  "title": "Deportes. Abonados en centros deportivos municipales",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 7553937,
+  "sha256": "6bf904a18aa3c178302fb315b2fbfeeec201430ce227b4de5e6fb562c094530a"
+ },
+ {
+  "key": "covid_hogar",
+  "url": "https://datos.madrid.es/dataset/300494-0-estudio-covid-poblacion/resource/300494-0-estudio-covid-poblacion-csv/download/300494-0-estudio-covid-poblacion-csv.csv",
+  "title": "Estudio de consecuencias de la pandemia por COVID-19 en la población de la ciudad de Madrid, octubre 2020",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 446128,
+  "sha256": "ed641cb54e93071cea8e1643ab8e38618d2b59d0ee966065ab9580a7e8e41a4e"
+ },
+ {
+  "key": "natalidad",
+  "url": "https://datos.madrid.es/dataset/300581-0-estudio-comportamiento/resource/300581-0-estudio-comportamiento-csv/download/300581-0-estudio-comportamiento-csv.csv",
+  "title": "Estudio sobre comportamiento, actitudes y aspiraciones familiares y reproductivas (18-45 años)",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 232203,
+  "sha256": "66e7e2df9c6e00618829ba99ce0bfdae5f4c67f094732c94f8f125f0cc97af30"
+ },
+ {
+  "key": "calidad_vida",
+  "url": "https://datos.madrid.es/dataset/217351-0-encuesta-servicios-publicos/resource/217351-33-encuesta-servicios-publicos-csv/download/217351-33-encuesta-servicios-publicos-csv-1.csv",
+  "title": "Encuesta de calidad de vida y satisfacción con los servicios públicos de la ciudad de Madrid (microdatos)",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 2599911,
+  "sha256": "adc163b0733de17f5124d1c0714096be93570609f8a2e54720ec6d016f1013a8"
+ },
+ {
+  "key": "salud",
+  "url": "https://datos.madrid.es/dataset/300056-0-encuesta-salud-madrid/resource/300056-0-encuesta-salud-madrid-csv/download/300056-0-encuesta-salud-madrid-csv.csv",
+  "title": "Encuesta de salud de la Ciudad de Madrid",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 15781040,
+  "sha256": "2a6c95fcd88f5711ca5f3848e036d16593f0e7f37875bdbb6cb7163436dff608"
+ },
+ {
+  "key": "salud2021",
+  "url": "https://datos.madrid.es/dataset/300056-0-encuesta-salud-madrid/resource/300056-3-encuesta-salud-madrid/download/300056-2-encuesta-salud-madrid.csv",
+  "title": "Encuesta de salud de la Ciudad de Madrid",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 2855342,
+  "sha256": "fe6763782128d29707ee30dfaab8f317974073bdd0275ad736b220248160f190"
+ },
+ {
+  "key": "samur_pac_2024",
+  "url": "https://datos.madrid.es/dataset/300566-0-encuesta-pacientes-samur/resource/300566-6-encuesta-pacientes-samur-csv/download/300566-6-encuesta-pacientes-samur-csv.csv",
+  "title": "Estudio de satisfacción de las personas usuarias. Calidad percibida en relación a la asistencia sanitaria. SAMUR-Protección Civil",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 4589126,
+  "sha256": "a0e8de65d99bddcc92b088186ee7e1a921389131c5d5e37d753d6ee442d4086b"
+ },
+ {
+  "key": "tel010_2024",
+  "url": "https://datos.madrid.es/dataset/300555-0-estudio-telefono-010/resource/300555-0-estudio-telefono-010-csv/download/300555-0-estudio-telefono-010-csv.csv",
+  "title": "Estudio de satisfacción de personas usuarias del teléfono de Atención al Ciudadano 010 de Línea Madrid",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 972403,
+  "sha256": "0a5d14bf837b891a8e344d28cc89513991fd8b5f741d9729a2297fc756533425"
+ },
+ {
+  "key": "cita_2023",
+  "url": "https://datos.madrid.es/dataset/300629-0-cita_previa_encuesta/resource/300629-1-cita_previa_encuesta-csv/download/300629-1-cita_previa_encuesta-csv.csv",
+  "title": "Estudio de satisfacción de la ciudadanía con el servicio de cita previa",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 117388,
+  "sha256": "e16b08262fcd6d23e4145b833139a68dc089ad79a1e2cb8ce809f7b0bc757d99"
+ },
+ {
+  "key": "ayudas_2025",
+  "url": "https://datos.madrid.es/dataset/300350-0-ayudas-sociales/resource/300350-26-ayudas-sociales/download/ayudas_sociales_2025-1.csv",
+  "title": "Ayudas sociales",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 6771783,
+  "sha256": "9d85530002ae9a04ba9f50c297621e3e1999e2a2ad17907d5bf567912d436c39"
+ },
+ {
+  "key": "ayudas_2026",
+  "url": "https://datos.madrid.es/dataset/300350-0-ayudas-sociales/resource/300350-28-ayudas-sociales/download/ayudas_sociales_2026.csv",
+  "title": "Ayudas sociales",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 5764787,
+  "sha256": "4cd5ce175cdb9af118772be0c1ba6d74db43062536442f474f20a2786d34e008"
+ },
+ {
+  "key": "declaraciones",
+  "url": "https://datos.madrid.es/dataset/133556-0-declaraciones-responsables/resource/133556-0-declaraciones-responsables/download/dr.csv",
+  "title": "Declaraciones responsables urbanísticas",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 18079824,
+  "sha256": "0a5e6cd6a9884926381b11ca625c2e940344c739032de045a48937155bb11e4a"
+ },
+ {
+  "key": "licencias",
+  "url": "https://datos.madrid.es/dataset/640505-0-licencias-urbanisticas-otorgadas/resource/640505-1-licencias-urbanisticas-otorgadas/download/licencias.csv",
+  "title": "Licencias urbanísticas otorgadas",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 3080401,
+  "sha256": "3d5128bb1a06210c9676f1fc678c3d86c1a1c85c244e50a540d3a8a0df8c334d"
+ },
+ {
+  "key": "vehiculos",
+  "url": "https://datos.madrid.es/dataset/204278-0-padron-vehiculos/resource/204278-22-padron-vehiculos/download/ivtm_2026_def.csv",
+  "title": "Impuesto de vehículos de tracción mecánica (IVTM): padrón de vehículos",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 26776698,
+  "sha256": "bb2818e0957ade611dd16ea3abac864d2c9e02f11c5ccc58d3a30b776a1d4158"
+ },
+ {
+  "key": "arboles",
+  "url": "https://datos.madrid.es/dataset/300761-0-arbolado-especies/resource/300761-8-arbolado-especies/download/300761-6-arbolado-especies.csv",
+  "title": "Arbolado en parques y zonas verdes de Madrid (detalle)",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 74895364,
+  "sha256": "472db79f39b89db93bcebb86e6b9da177d732494f29e8e9811bc907d7f40d6dd"
+ },
+ {
+  "key": "rosas",
+  "url": "https://datos.madrid.es/dataset/300648-0-variedades-rosaleda/resource/300648-8-variedades-rosaleda/download/2026-variedades-rosaleda-del-parque-del-oeste.csv",
+  "title": "Variedades de rosas en la Rosaleda del Parque del Oeste",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 61055,
+  "sha256": "a16815f9d62bcb10c8e88e8e5b24f28f1e98254f347e73803377c72c294bc5f2"
+ },
+ {
+  "key": "patios",
+  "url": "https://datos.madrid.es/dataset/300572-0-colegios-publicos/resource/300572-0-colegios-publicos-csv/download/300572-0-colegios-publicos-csv.csv",
+  "title": "Colegios públicos de Madrid: estudios sobre los patios escolares",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 213561,
+  "sha256": "e0b07783df67243b12076a04cb84af945a756025d5a950a310c6106b954c422f"
+ },
+ {
+  "key": "rpt",
+  "url": "https://datos.madrid.es/dataset/288527-0-relacion-de-puestos-de-trabajo-rpt-del-ayuntamiento-de-madrid/resource/288527-1-relacion-de-puestos-de-trabajo-rpt-del-ayuntamiento-de-madrid/download/00-rpt-ayto.-madrid-y-oo.aa.-septiembre.26.csv",
+  "title": "Relación de puestos de trabajo (RPT) del Ayuntamiento de Madrid",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 12717568,
+  "sha256": "39695df36eba3100bca9581c723c669cf709883d54943eb767b40ab4cae3de6c"
+ },
+ {
+  "key": "participativos",
+  "url": "https://datos.madrid.es/dataset/300312-0-presupuestos-participativos/resource/300312-2-presupuestos-participativos-csv/download/presupuestos_participativos-portal-datos-abiertos-20260930.csv",
+  "title": "Participación ciudadana. Presupuestos participativos",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 174270,
+  "sha256": "b512da4f1df1f761c97df25e3269731e53e35c5b69a33ff8ef315494500e5038"
+ },
+ {
+  "key": "taxi",
+  "url": "https://datos.madrid.es/dataset/300219-0-taxi-flota/resource/300219-1-taxi-flota-csv/download/300171-8-taxi-recursos.csv",
+  "title": "Taxi. Datos históricos de flota de vehículos",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 4094549,
+  "sha256": "7ddbe5575449a0f3d71fadf1fb95af54d71b143cba99b59d8b1d04b98b564202"
+ },
+ {
+  "key": "indicadores",
+  "url": "https://datos.madrid.es/dataset/300087-0-indicadores-distritos/resource/300087-0-indicadores-distritos-csv/download/acumulado.csv",
+  "title": "Panel de indicadores de distritos y barrios de Madrid. Estudio sociodemográfico",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 36060277,
+  "sha256": "11a758e6249d81ede44a6fad9e4456dee8145e459464a3419929c579262ac6fc"
+ },
+ {
+  "key": "subvenciones",
+  "url": "https://datos.madrid.es/dataset/300349-0-subvenciones/resource/300349-0-subvenciones-csv/download/300349-0-subvenciones_38_20261213_213405.csv",
+  "title": "Subvenciones",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 45177294,
+  "sha256": "35fc1a1c24824891fc57f957edca0dcf722888d675290a09bd272e7f0c4b2e75"
+ },
+ {
+  "key": "hogares_miembros",
+  "url": "https://datos.madrid.es/dataset/429995-0-encuesta-hogares-madrid/resource/429995-3-encuesta-hogares-madrid/download/encuestahogaresmiembros.csv",
+  "title": "Encuesta a hogares de la ciudad de Madrid",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 2927228,
+  "sha256": "c5ecef9b0c75d49d87e7b8e45fea71db7681ae0b63694c437709f09be9fa0372"
+ },
+ {
+  "key": "peatones_2019",
+  "url": "https://datos.madrid.es/dataset/300321-0-aforos-peatones-bicicletas/resource/300321-4-aforos-peatones-bicicletas-csv/download/300321-4-aforos-peatones-bicicletas-csv.csv",
+  "title": "Aforos de peatones y bicicletas",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 6309835,
+  "sha256": "9aaf0a8c72461b3bda05070cbd736b1d9cce5edc2e7b6a251f0bf8b06af3f002"
+ },
+ {
+  "key": "peatones_2020",
+  "url": "https://datos.madrid.es/dataset/300321-0-aforos-peatones-bicicletas/resource/300321-3-aforos-peatones-bicicletas-csv/download/300321-3-aforos-peatones-bicicletas-csv.csv",
+  "title": "Aforos de peatones y bicicletas",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 19954135,
+  "sha256": "2dd983f685d61825da3b20e6f93965f5049e05924fdb4352ba8a7fe2e1f8fc26"
+ },
+ {
+  "key": "peatones_2021",
+  "url": "https://datos.madrid.es/dataset/300321-0-aforos-peatones-bicicletas/resource/300321-23-aforos-peatones-bicicletas-csv/download/300321-23-aforos-peatones-bicicletas-csv.csv",
+  "title": "Aforos de peatones y bicicletas",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 9793459,
+  "sha256": "42dbc7aabb0f0ffea6625f0a0bc390987f14b6fe1b75d162cbca789e576a7bd9"
+ },
+ {
+  "key": "peatones_2022",
+  "url": "https://datos.madrid.es/dataset/300321-0-aforos-peatones-bicicletas/resource/300321-1-aforos-peatones-bicicletas-csv/download/300321-1-aforos-peatones-bicicletas-csv.csv",
+  "title": "Aforos de peatones y bicicletas",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 7300025,
+  "sha256": "ae487a661c2d10339c3954d0682cabcdb9ad33be125fb0e07d76c20ed8ada4ef"
+ },
+ {
+  "key": "peatones_2023",
+  "url": "https://datos.madrid.es/dataset/300321-0-aforos-peatones-bicicletas/resource/300321-2-aforos-peatones-bicicletas-csv/download/300321-2-aforos-peatones-bicicletas-csv.csv",
+  "title": "Aforos de peatones y bicicletas",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 26626358,
+  "sha256": "bd2bc01779edfb31e4238320cb74973bf81765b7b856406dccf1c91973b7fd8d"
+ },
+ {
+  "key": "peatones_2024",
+  "url": "https://datos.madrid.es/dataset/300321-0-aforos-peatones-bicicletas/resource/300321-0-aforos-peatones-bicicletas-csv/download/300321-0-aforos-peatones-bicicletas-csv.csv",
+  "title": "Aforos de peatones y bicicletas",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 17215426,
+  "sha256": "3dd51eba2a0b5f8ff05de1c2c822277dcac5afcc39c489eeb0c250450fae1f53"
+ },
+ {
+  "key": "bicis_2019",
+  "url": "https://datos.madrid.es/dataset/300321-0-aforos-peatones-bicicletas/resource/300321-25-aforos-peatones-bicicletas-csv/download/300321-25-aforos-peatones-bicicletas-csv.csv",
+  "title": "Aforos de peatones y bicicletas",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 12674033,
+  "sha256": "1015bc1dc87da5afc96b5c675da78484290c05faae257753d66a590cb1ee5ab3"
+ },
+ {
+  "key": "bicis_2020",
+  "url": "https://datos.madrid.es/dataset/300321-0-aforos-peatones-bicicletas/resource/300321-12-aforos-peatones-bicicletas-csv/download/300321-12-aforos-peatones-bicicletas-csv.csv",
+  "title": "Aforos de peatones y bicicletas",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 40332097,
+  "sha256": "e09b14e9f9294752ff70a45f049c70148630b0c66170431c82c1a191137cdb79"
+ },
+ {
+  "key": "bicis_2021",
+  "url": "https://datos.madrid.es/dataset/300321-0-aforos-peatones-bicicletas/resource/300321-13-aforos-peatones-bicicletas-csv/download/300321-13-aforos-peatones-bicicletas-csv.csv",
+  "title": "Aforos de peatones y bicicletas",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 20384833,
+  "sha256": "f959275e9def8d0063b64d9a5b5a4d32aaeef60e09c2b6b71773caa7a5ee4fe8"
+ },
+ {
+  "key": "bicis_2022",
+  "url": "https://datos.madrid.es/dataset/300321-0-aforos-peatones-bicicletas/resource/300321-24-aforos-peatones-bicicletas-csv/download/300321-24-aforos-peatones-bicicletas-csv.csv",
+  "title": "Aforos de peatones y bicicletas",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 14754984,
+  "sha256": "8392fc2dc2b83a19236550fb3431cbfc67416baa02f77b7e91dcddb857e7c52a"
+ },
+ {
+  "key": "bicis_2023",
+  "url": "https://datos.madrid.es/dataset/300321-0-aforos-peatones-bicicletas/resource/300321-11-aforos-peatones-bicicletas-csv/download/300321-11-aforos-peatones-bicicletas-csv.csv",
+  "title": "Aforos de peatones y bicicletas",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 57327055,
+  "sha256": "88ec46eb99fa836eea2b0ebcdf436c885bf21f9d66636b1fb569a28fdb419bb9"
+ },
+ {
+  "key": "bicis_2024",
+  "url": "https://datos.madrid.es/dataset/300321-0-aforos-peatones-bicicletas/resource/300321-10-aforos-peatones-bicicletas-csv/download/300321-10-aforos-peatones-bicicletas-csv.csv",
+  "title": "Aforos de peatones y bicicletas",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 34041821,
+  "sha256": "e695b4867d21b117f683d9c72c82acfc065bdf173a933fc34576afca1e480456"
+ },
+ {
+  "key": "emt_oferta",
+  "url": "https://datos.madrid.es/dataset/300596-0-emt-lineas-autobuses-tramos/resource/300596-2-emt-lineas-autobuses-tramos-csv/download/300596-2-emt-lineas-autobuses-tramos-csv.csv",
+  "title": "EMT. Autobuses disponibles/oferta para cada día, línea y tramo horario",
+  "license": "Condiciones Generales y acuerdo de utilización de datos abiertos de la Empresa Municipal de Transportes de Madrid",
+  "bytes": 4227706,
+  "sha256": "7d302dbfe3c5cc1431711fc9e5f4f3180bcd40d3a8fe208a7c3af466c85551e4"
+ },
+ {
+  "key": "marca",
+  "url": "https://datos.madrid.es/dataset/300370-0-marca-madrid/resource/300370-0-marca-madrid-csv/download/300370-0-marca-madrid-csv.csv",
+  "title": "Encuesta Marca Madrid",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 49663,
+  "sha256": "a7945f9b9c797f5ebc9532430ff7900c6274ff193a8f6ca27cc91c3421f02194"
+ },
+ {
+  "key": "inspecciones",
+  "url": "https://datos.madrid.es/dataset/300381-0-establecimientos-alimentarios/resource/300381-2-establecimientos-alimentarios-csv/download/establecimientosalimentarios-4t-2025.csv",
+  "title": "Madrid Salud. Inspecciones para el control oficial de alimentos en establecimientos alimentarios",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 2745870,
+  "sha256": "e7a00c607bd6cc7585a6705d562399a23338f1441073e0c63564c2744fdf50ae"
+ },
+ {
+  "key": "emisora",
+  "url": "https://datos.madrid.es/dataset/837676-0-incidencias-recibidas-en-la-emisora-central-de-policia-municipal/resource/837676-22-incidencias-recibidas-en-la-emisora-central-de-policia-municipal/download/incidencias-emisora-central-pmm-noviembre-2026.csv",
+  "title": "Incidencias recibidas en la Emisora Central de Policía Municipal",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 3868473,
+  "sha256": "88b405b6b721897eaa9434588fd703d45b34e554f383fa704dbad120586bb81e"
+ },
+ {
+  "key": "carga",
+  "url": "https://datos.madrid.es/dataset/208072-0-carga-descarga/resource/208072-1-carga-descarga-csv/download/carga-y-descarga-30-11-2026.csv",
+  "title": "Carga y descarga. Reserva de estacionamiento para carga y descarga de mercancías en vía pública",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "bytes": 719317,
+  "sha256": "ac95409c670babf283b55699d655543d669dd3fe14a42ea31dfcbcdf7fb667e6"
+ }
+]

@@ -1,0 +1,104 @@
+# The cheat-sheet rules under test. This file was committed BEFORE the benchmark was run.
+#
+# Every rule becomes one paired comparison "a beats b" over datasets.
+#   tabular: skill = (score - baseline) / (best model - baseline); difference = skill(a) - skill(b)
+#   series:  difference = log(MASE(b)) - log(MASE(a)), so positive again means a is better
+#            0 = baseline, 1 = best model; repeats are averaged first, values are cut at -1, and a
+#            dataset where nobody beats the baseline by 0.02 is left out
+# Small synthetic, curve and short-series runs are averaged so each dataset (or seed) counts once.
+# `best_rival` is chosen for every dataset by looking only at the other datasets, so luck cannot pick it.
+# With 18 months of history the lag models have too little to learn from and return the seasonal naive.
+# `margin` is the smallest difference that matters in practice (2 % in both scales).
+#
+# Verdict, from the 95 % bootstrap interval of the mean difference (datasets are resampled):
+#   confirmed  the whole interval is above 0 and the mean is at least the margin
+#   busted     the whole interval is below 0 and the mean is at least the margin the other way
+#   tie        the whole interval is inside (-margin, +margin)
+#   unproven   anything else: this data cannot settle it
+margin: 0.02
+
+rules:
+  - id: xgboost-king
+    rule: "For tables, use XGBoost"
+    regla: "Para datos en tabla, usa XGBoost"
+    claim: "Tuned XGBoost beats the strongest rival of any family (best mean skill, baseline and foundation models aside)"
+    test: {experiment: tabular, a: [xgboost, tuned], b: [best_rival, tuned]}
+    source: "Grinsztajn et al. 2022, https://arxiv.org/abs/2207.08815"
+
+  - id: forest-small
+    rule: "With little data, prefer Random Forest to boosting"
+    regla: "Con pocos datos, mejor Random Forest que boosting"
+    claim: "Random Forest beats XGBoost with 250 training rows or fewer"
+    test: {experiment: curve, a: [forest, tuned], b: [xgboost, tuned], max_rows: 250}
+    source: "Common advice in model-choice guides"
+
+  - id: linear-small
+    rule: "With little data, use a simple linear model"
+    regla: "Con pocos datos, usa un modelo lineal sencillo"
+    claim: "The linear model beats Random Forest with 250 training rows or fewer"
+    test: {experiment: curve, a: [linear, tuned], b: [forest, tuned], max_rows: 250}
+    source: "Common advice in model-choice guides"
+
+  - id: forest-no-tuning
+    rule: "Random Forest works out of the box; boosting needs tuning"
+    regla: "Random Forest funciona sin tocar nada; el boosting hay que tunearlo"
+    claim: "Tuning improves XGBoost more than it improves Random Forest"
+    test: {experiment: tabular, gain_a: xgboost, gain_b: forest}
+    source: "Probst et al. 2019, https://jmlr.org/papers/v20/18-444.html"
+
+  - id: no-nets-on-tables
+    rule: "Neural networks lose to trees on tables"
+    regla: "En tablas, las redes neuronales pierden contra los árboles"
+    claim: "Tuned XGBoost beats the tuned neural net"
+    test: {experiment: tabular, a: [xgboost, tuned], b: [mlp, tuned]}
+    source: "Grinsztajn et al. 2022, https://arxiv.org/abs/2207.08815"
+
+  - id: sklearn-map
+    rule: "Follow the scikit-learn map"
+    regla: "Sigue el mapa de scikit-learn"
+    claim: "Walking every stop of the map (linear, kNN, SVM, forest) and keeping the best on validation beats always using XGBoost"
+    test: {experiment: tabular, a: [sklearn_map, tuned], b: [xgboost, tuned]}
+    source: "https://scikit-learn.org/stable/machine_learning_map.html"
+
+  - id: trees-extrapolate
+    rule: "Trees cannot extrapolate; use a linear model outside the known range"
+    regla: "Los árboles no saben extrapolar; fuera de rango, modelo lineal"
+    claim: "With test data 2 or 3 sd away from training, the linear model beats XGBoost"
+    test: {experiment: synthetic, factor: stretch, levels: [2.0, 3.0], a: [linear, default], b: [xgboost, default]}
+    source: "Textbook property of piecewise-constant models"
+
+  - id: arima-short
+    rule: "For short series, use ARIMA rather than machine learning"
+    regla: "Para series cortas, ARIMA antes que machine learning"
+    claim: "AutoARIMA beats XGBoost on lags with 36 months of history or fewer"
+    test: {experiment: short, a: [arima, ""], b: [xgboost, ""], max_length: 36}
+    source: "Common advice in forecasting guides"
+
+  - id: prophet-daily
+    rule: "For daily data with strong seasonality, use Prophet"
+    regla: "Para datos diarios con estacionalidad fuerte, usa Prophet"
+    claim: "Prophet beats AutoARIMA on the daily series"
+    test: {experiment: series, freq: D, a: [prophet, ""], b: [arima, ""]}
+    source: "https://github.com/facebook/prophet"
+
+  - id: lstm-series
+    rule: "For time series, use an LSTM"
+    regla: "Para series temporales, una LSTM"
+    claim: "The LSTM beats XGBoost on lags across all series"
+    test: {experiment: series, a: [lstm, ""], b: [xgboost, ""]}
+    source: "Common advice in deep-learning tutorials"
+
+bonus:
+  - id: foundation-tables
+    rule: "Foundation models for tables are hype"
+    regla: "Los modelos fundacionales para tablas son puro hype"
+    claim: "Tuned XGBoost beats TabICL v2 used as it comes"
+    test: {experiment: tabular, a: [xgboost, tuned], b: [tabicl, default]}
+    source: "The question everybody asks in 2026"
+
+  - id: foundation-series
+    rule: "Foundation models for time series are hype"
+    regla: "Los modelos fundacionales para series son puro hype"
+    claim: "AutoARIMA beats Chronos-3 used as it comes"
+    test: {experiment: series, a: [arima, ""], b: [chronos, ""]}
+    source: "The question everybody asks in 2026"
