@@ -7,6 +7,7 @@ import time
 from concurrent.futures import ProcessPoolExecutor, as_completed
 
 import numpy as np
+from threadpoolctl import threadpool_limits
 
 from . import store, synth
 from . import tasks as T
@@ -32,6 +33,9 @@ def _one_core():
     for key in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMBA_NUM_THREADS"):
         os.environ[key] = "1"
     os.environ.setdefault("TABPFN_DISABLE_TELEMETRY", "1")
+    # The variables above only reach libraries that are not loaded yet; this limits the ones that are.
+    global _limits
+    _limits = threadpool_limits(1)
 
 
 def _torch_one_core():
