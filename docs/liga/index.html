@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Liga de modelos: el teletexto de las predicciones</title>
+<meta name="description" content="Doce modelos predicen cada día la luz, el viento y el aire de mañana y se juegan los puntos como en la liga.">
+<meta name="theme-color" content="#000000">
+<link rel="preload" href="../fonts/vt323-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="liga.css">
+</head>
+<body>
+<div id="tv">
+  <header><span id="num">P201</span><span id="svc">MODELOTEXTO</span><time id="clock"></time></header>
+  <main id="page" tabindex="-1" aria-live="polite"><p>Buscando página…</p></main>
+  <nav id="keys" aria-label="Teclas de color">
+    <a class="r" href="#201">Tabla</a><a class="g" href="#202">Jornada</a><a class="y" href="#203">Mañana</a><a class="c" href="#205">Reglas</a>
+  </nav>
+</div>
+<p id="out"><a href="../">Volver a la chuleta</a><label>Página <input id="go" inputmode="numeric" maxlength="3" placeholder="201" aria-label="Número de página"></label><a href="https://github.com/AlejandroRodriguezCervera/ml-cheatsheet-audit">Código</a></p>
+<script src="liga.js"></script>
+</body>
+</html>

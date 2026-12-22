@@ -33,5 +33,24 @@ def run(
     typer.echo(f"{experiment}: {finished} jobs done now, {pending} pending")
 
 
+@app.command()
+def report():
+    """Judge the rules and write docs/data/results.json."""
+    from .report import build
+
+    for rule in build()["rules"]:
+        typer.echo(
+            f"{rule['verdict']:10s}{rule['mean']:+.3f} [{rule['low']:+.3f}, {rule['high']:+.3f}]  {rule['rule']}"
+        )
+
+
+@app.command()
+def league():
+    """Daily job of the live league: refresh data, issue tomorrow's forecasts, rebuild the table."""
+    from .league import play
+
+    typer.echo(f"{len(play())} forecasts on file")
+
+
 if __name__ == "__main__":
     app()

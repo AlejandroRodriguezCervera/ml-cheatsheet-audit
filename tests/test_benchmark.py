@@ -66,3 +66,16 @@ def test_store_resumes(tmp_path):
     store.save(con, "e", [dict(job="a", model="m", variant="", info={"p": [1]}, metrics={"score": 1.0})])
     assert store.done(con, "e") == {("a", "m")}
     assert store.table(con, "e")["score"].tolist() == [1.0]
+
+
+def test_every_dataset_has_a_spanish_name():
+    import yaml
+
+    from chuleta.report import LABELS
+
+    labels = yaml.safe_load(LABELS.read_text())
+    assert set(labels["tasks"]) == set(tasks.SPECS)
+    assert set(labels["series"]) == set(series.load())
+    assert set(tabular.MODELS) <= set(labels["models"])
+    assert set(forecast.FORECASTERS) == set(labels["forecasters"])
+    assert set(labels["factors"]) == set(synth.FACTORS)

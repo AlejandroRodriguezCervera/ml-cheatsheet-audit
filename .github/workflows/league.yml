@@ -1,0 +1,36 @@
+name: league
+on:
+  schedule:
+    - cron: "10 7 * * *" # 08:10/09:10 in Madrid, once yesterday's figures are out
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: league
+jobs:
+  matchday:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.13"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: weights-v1
+      - name: Install (CPU build of torch)
+        run: |
+          uv venv
+          uv pip install torch --index-url https://download.pytorch.org/whl/cpu
+          uv pip install -e . "chronos-forecasting>=3.0" "transformers>=5"
+      - run: uv run --no-sync chuleta league
+      - name: Commit the forecasts before the day they are about
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/league docs/data/league.json
+          git diff --cached --quiet || git commit -m "Matchday $(date -u -d tomorrow +%F)"
+          git pull --rebase
+          git push
