@@ -76,6 +76,7 @@ every row does not change its verdict (confirmed, +0.12 [+0.06, +0.18]).
 All data comes from one city and several series are related, so 78 problems are fewer than 78 independent ones. Tables
 are small, tuning is short and everything runs on a CPU. TabICL v2, TabPFN v2, Chronos-3 mini and TimesFM 2.5 are used
 as they come, without fine-tuning. The extrapolation rule is judged on synthetic data only.
+There are no images or long texts, where neural nets usually do best.
 
 ## The league
 

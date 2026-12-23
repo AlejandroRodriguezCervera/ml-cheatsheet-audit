@@ -42,6 +42,6 @@ export const COPY = {
     'En las series, todas las predicciones empiezan después de enero de 2025, para que los modelos ya entrenados no puedan haber visto la respuesta.',
     'Una regla aprueba solo si la ventaja media es de al menos un 2 % y el margen de duda del 95 % queda entero a su favor. Si el margen cruza el cero, queda sin demostrar, y eso no suma nota.',
     'Al ver los primeros resultados encontramos dos fallos nuestros y repetimos esas pruebas. La red neuronal apenas tenía tiempo para ajustarse por un problema con los procesadores. En las series, XGBoost, Random Forest y el lineal veían menos historia que la LSTM, y con ese trato desigual la LSTM aprobaba. Las reglas no se tocaron y los primeros números de las series siguen publicados.',
-    'Lo que este examen no puede decir: todos los datos son de una ciudad y varias series se parecen entre sí, las tablas son pequeñas y el tiempo de ajuste es corto. Con millones de filas o una tarjeta gráfica el resultado podría cambiar.',
+    'Lo que este examen no puede decir: todos los datos son de una ciudad y varias series se parecen entre sí, las tablas son pequeñas y el tiempo de ajuste es corto. Tampoco hay imágenes ni textos largos, que es donde más suelen brillar las redes neuronales. Con millones de filas o una tarjeta gráfica el resultado podría cambiar.',
   ],
 }
