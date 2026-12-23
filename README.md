@@ -14,12 +14,12 @@ false and six cannot be shown to be true on this data.
 
 | | Rule | Verdict | Mean difference [95 % CI] | Wins |
 |---|---|---|---|---|
-| 1 | For tables, use XGBoost | ❔ unproven | -0.00 [-0.02, +0.01] | 20 of 41 |
+| 1 | For tables, use XGBoost | ❔ unproven | -0.004 [-0.02, +0.01] | 20 of 41 |
 | 2 | With little data, prefer Random Forest to boosting | ❔ unproven | +0.09 [-0.03, +0.26] | 6 of 10 |
 | 3 | With little data, use a simple linear model | ❔ unproven | +0.19 [-0.08, +0.40] | 9 of 10 |
 | 4 | Random Forest works out of the box; boosting needs tuning | ✅ confirmed | +0.11 [+0.04, +0.20] | 37 of 41 |
 | 5 | Neural networks lose to trees on tables | ✅ confirmed | +0.12 [+0.08, +0.17] | 38 of 41 |
-| 6 | Follow the scikit-learn map | ❌ busted | -0.02 [-0.04, -0.00] | 13 of 41 |
+| 6 | Follow the scikit-learn map | ❌ busted | -0.02 [-0.04, -0.003] | 13 of 41 |
 | 7 | Trees cannot extrapolate; use a linear model outside the known range | ❔ unproven | +0.28 [-0.38, +0.89] | 5 of 9 |
 | 8 | For short series, use ARIMA rather than machine learning | ❔ unproven | -0.11 [-0.24, +0.02] | 5 of 19 |
 | 9 | For daily data with strong seasonality, use Prophet | ✅ confirmed | +0.26 [+0.17, +0.35] | 15 of 16 |
