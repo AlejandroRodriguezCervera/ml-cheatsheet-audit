@@ -71,11 +71,12 @@ def test_store_resumes(tmp_path):
 def test_every_dataset_has_a_spanish_name():
     import yaml
 
+    from chuleta import expansion
     from chuleta.report import LABELS
 
     labels = yaml.safe_load(LABELS.read_text())
     assert set(labels["tasks"]) == set(tasks.SPECS)
-    assert set(labels["series"]) == set(series.load())
+    assert set(labels["series"]) == set(series.load()) | set(series.load(expansion.SERIES))
     assert set(tabular.MODELS) <= set(labels["models"])
     assert set(forecast.FORECASTERS) == set(labels["forecasters"])
     assert set(labels["factors"]) == set(synth.FACTORS)
