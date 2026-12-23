@@ -42,6 +42,26 @@ What stands out:
 - **Chronos-3 and TimesFM 2.5 make 29 % and 27 % less error than repeating the last cycle**, with no training. The interval
   of every other forecaster includes "no better than that".
 
+## Where the rules come from
+
+I picked ten pieces of advice that guides and courses keep repeating. A source shows that the advice exists or has some
+support, not that it is true: that is what the exam checks.
+
+| # | Source | Support |
+|---|---|---|
+| 1, 5 | [Grinsztajn et al. 2022](https://arxiv.org/abs/2207.08815) | direct |
+| 2 | [Google, Decision Forests course](https://developers.google.com/machine-learning/decision-forests/overfitting-gbdt?hl=en) | indirect: boosting can overfit, random forests do not |
+| 3 | [Manning et al., Introduction to Information Retrieval](https://nlp.stanford.edu/IR-book/html/htmledition/choosing-what-kind-of-classifier-to-use-1.html) | partial: about text classifiers |
+| 4 | [Probst et al. 2019](https://jmlr.org/papers/v20/18-444.html) | direct |
+| 6 | [scikit-learn map](https://scikit-learn.org/stable/machine_learning_map.html) | the map itself |
+| 7 | [scikit-learn, Decision Trees](https://scikit-learn.org/stable/modules/tree.html) | direct for trees |
+| 8 | [Makridakis et al. 2018](https://pmc.ncbi.nlm.nih.gov/articles/PMC5870978), [Cerqueira et al. 2019](https://arxiv.org/abs/1909.13316) | direct |
+| 9 | [Prophet README](https://github.com/facebook/prophet) | the authors' own recommendation |
+| 10 | [CodeSignal LSTM course](https://codesignal.com/learn/courses/time-series-forecasting-with-lstms/lessons/introduction-to-time-series-forecasting-with-lstms) | example of the advice |
+
+The two bonus questions are mine. The sources for rules 2, 3, 7, 8 and 10 were added after the results. They are listed
+here because `rules.yaml` stays as it was before the first run.
+
 ## How the exam works
 
 - **Same budget for everyone.** Each model is scored as it comes and after 20 seconds of single-core tuning (TPE,
@@ -76,7 +96,8 @@ every row does not change its verdict (confirmed, +0.12 [+0.06, +0.18]).
 All data comes from one city and several series are related, so 78 problems are fewer than 78 independent ones. Tables
 are small, tuning is short and everything runs on a CPU. TabICL v2, TabPFN v2, Chronos-3 mini and TimesFM 2.5 are used
 as they come, without fine-tuning. The extrapolation rule is judged on synthetic data only.
-There are no images or long texts, where neural nets usually do best.
+There are no images or long texts, where neural nets usually do best
+([LeCun, Bengio and Hinton 2015](https://doi.org/10.1038/nature14539)).
 
 ## The league
 

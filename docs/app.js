@@ -73,10 +73,17 @@ function strip(rule, labels) {
   return g
 }
 
+const link = (s) => el('a', { href: s.url, textContent: s.text, rel: 'noopener' })
+function origin(sources) {
+  if (!sources) return el('p', { className: 'src', textContent: COPY.own })
+  const items = sources.flatMap((s, i) => [i ? ' · ' : null, link(s), s.caveat ? ` (${s.caveat})` : null])
+  return el('p', { className: 'src' }, sources.length > 1 ? 'Fuentes: ' : 'Fuente: ', items)
+}
+
 function question(rule, i, labels) {
   const c = COPY.rules[rule.id]
   const q = el('li', { className: 'q' }, mark(rule.verdict),
-    el('div', {}, el('h3', {}, i == null ? null : el('b', { textContent: `${i + 1}.` }), rule.regla), el('p', { className: 'note', textContent: `${COPY.verdict[rule.verdict]} ${c.note}` })),
+    el('div', {}, el('h3', {}, i == null ? null : el('b', { textContent: `${i + 1}.` }), rule.regla), el('p', { className: 'note', textContent: `${COPY.verdict[rule.verdict]} ${c.note}` }), origin(c.sources)),
     el('div', { className: 'strip' }, strip(rule, labels)))
   return q
 }
