@@ -91,6 +91,30 @@ have not been edited since. Three things did change, and you should know them:
 One more check: the net sets rows aside to decide when to stop, which hurts it when positives are rare. Training on
 every row does not change its verdict (confirmed, +0.12 [+0.06, +0.18]).
 
+### Does the error measure matter?
+
+The score is R² on 19 numeric tables, ROC AUC on 22 classification tables and MASE on the series
+([Hyndman and Koehler 2006](https://doi.org/10.1016/j.ijforecast.2006.03.001)). R² alone does not say how far off a model
+is: [Alexander et al. 2015](https://pmc.ncbi.nlm.nih.gov/articles/PMC4530125) ask for it next to the test RMSE, while
+[Chicco et al. 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC8279135/) prefer it because RMSE and MAE depend on the
+units. So the website shows RMSE and MAE in euros, minutes or passengers, and the seven rules judged on real tables were
+judged again with both:
+
+| Rule | R² (official) | RMSE | MAE | RMSE, real units | MAE, real units |
+|---|---|---|---|---|---|
+| 1. XGBoost for tables | unproven | unproven | **tie** | unproven | unproven |
+| 2. Forest with little data | unproven | unproven | unproven | – | – |
+| 3. Linear with little data | unproven | unproven | unproven | – | – |
+| 4. Forest needs no tuning | confirmed | confirmed | confirmed | confirmed | confirmed |
+| 5. Nets lose on tables | confirmed | confirmed | confirmed | confirmed | confirmed |
+| 6. scikit-learn map | busted | busted | **unproven** | busted | **unproven** |
+| + Foundation models are hype | unproven | unproven | **busted** | unproven | **busted** |
+
+This check was added after the results and does not change the grade. Eleven targets are learned as logarithms; "real
+units" undoes the logarithm, where a few huge cases weigh a lot. For that, `chuleta run errors` trains the finished
+models again with the parameters already found, and the original R² comes back the same. Models were tuned for R² in
+every column.
+
 ### What this cannot tell you
 
 All data comes from one city and several series are related, so 78 problems are fewer than 78 independent ones. Tables
@@ -110,7 +134,7 @@ about, so the git history is the proof. The preseason is a back-test and is labe
 
 ```bash
 uv venv && uv pip install -e ".[foundation]" --group dev
-chuleta run tabular        # also: curve, synthetic, series, short, check-tables; resumable
+chuleta run tabular        # also: curve, synthetic, series, short, check-tables, errors; resumable
 chuleta report             # verdicts + docs/data/results.json
 chuleta league             # one matchday
 pytest

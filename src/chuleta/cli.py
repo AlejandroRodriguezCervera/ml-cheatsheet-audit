@@ -21,7 +21,7 @@ def data(download: bool = typer.Option(True, help="Fetch the raw open data first
 
 @app.command()
 def run(
-    experiment: str = typer.Argument(help="tabular, curve, synthetic, series, short or check-tables"),
+    experiment: str = typer.Argument(help="tabular, curve, synthetic, series, short, check-tables or errors"),
     workers: int = typer.Option(4, help="Parallel jobs; each one uses a single core."),
     minutes: float = typer.Option(None, help="Stop starting new jobs after this long. Run again to continue."),
     model: list[str] = typer.Option(None, help="Only these models."),

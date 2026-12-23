@@ -155,6 +155,10 @@ function models(d) {
     ranges(rows, { x0: Math.max(0, x0), x1: 100, ticks, fmt: (t) => num(t) }))
 }
 
+// Three significant digits: 145.7 passengers and 0.42 euros are both readable.
+const amount = (v) => num(v, v >= 100 ? 0 : v >= 10 ? 1 : 2)
+const inUnits = (e, m) => (e ? `\nRMSE: ${amount(e.rmse[m])} ${e.unit}\nMAE: ${amount(e.mae[m])} ${e.unit}` : '')
+
 function map(d) {
   const box = head('map'), names = d.labels.models, T = d.tabular
   const order = Object.entries(T.models).filter(([m]) => m !== 'sklearn_map').sort((a, b) => b[1].skill - a[1].skill).map(([m]) => m)
@@ -165,7 +169,7 @@ function map(d) {
     g.append(el('span', { className: 'n', textContent: d.labels.tasks[id], title: d.labels.tasks[id] }))
     for (const m of order) {
       const s = t.skill[m]
-      g.append(hint(el('button', { className: 'c' + (t.winner === m ? ' w' : ''), style: `background:${steps[Math.max(0, Math.min(6, Math.floor((s ?? 0) * 7)))]}` }), `${d.labels.tasks[id]}\n${names[m]}: ${t.kind === 'clf' ? 'AUC' : 'R²'} ${num(t.scores[m], 2)}${t.winner === m ? ' (el mejor)' : ''}`))
+      g.append(hint(el('button', { className: 'c' + (t.winner === m ? ' w' : ''), style: `background:${steps[Math.max(0, Math.min(6, Math.floor((s ?? 0) * 7)))]}` }), `${d.labels.tasks[id]}\n${names[m]}: ${t.kind === 'clf' ? 'AUC' : 'R²'} ${num(t.scores[m], 2)}${t.winner === m ? ' (el mejor)' : ''}${inUnits(d.errors[id], m)}`))
     }
   }
   box.append(el('div', { className: 'lg' }, el('span', {}, 'Peor '), steps.map((c) => el('i', { style: `background:${c};border-radius:3px;margin:6px 0 0` })), el('span', {}, 'Mejor'), el('span', {}, el('i', { style: 'border:2px solid var(--s2);border-radius:3px' }), 'Ganador')), g)
@@ -269,6 +273,24 @@ function series(d) {
   draw()
 }
 
+// ---------------------------------------------------------------- errors in real units
+
+function errors(d) {
+  const box = head('errors'), names = d.labels.models, C = COPY.errors, body = el('tbody')
+  const table = (heads, ...rest) => el('div', { className: 'scroll' }, el('table', { className: 't' }, el('thead', {}, el('tr', {}, heads.map((h) => el('th', { textContent: h, scope: 'col' })))), ...rest))
+  const show = (m) => body.replaceChildren(...Object.entries(d.errors).map(([id, e]) => el('tr', {}, [d.labels.tasks[id], amount(e.rmse[m]), amount(e.mae[m]), e.unit, amount(e.rmse.dummy)].map((v) => el('td', { textContent: v })))))
+  const order = Object.entries(d.tabular.models).filter(([m]) => m !== 'sklearn_map').sort((a, b) => b[1].skill - a[1].skill).map(([m]) => [m, names[m]])
+  show('xgboost')
+  const rules = d.rules.filter((r) => d.metrics[r.id]), ms = Object.keys(C.metrics)
+  box.append(chips(order, 'xgboost', show), table(['Pregunta', 'RMSE', 'MAE', 'Unidad', 'Sin modelo'], body),
+    el('h3', { textContent: C.title, style: 'margin:52px 0 0;font-size:24px' }), el('p', { className: 'say', textContent: C.text, style: 'margin-bottom:16px' }),
+    table(['Regla', ...ms.map((m) => C.metrics[m])], el('tbody', {}, rules.map((r) => el('tr', {}, el('td', { textContent: r.regla }), ms.map((m) => {
+      const v = d.metrics[r.id][m]
+      return el('td', { textContent: v ? C.verdict[v.verdict] : '–', style: v && v.verdict !== r.verdict ? 'font-weight:750' : '' })
+    }))))),
+    el('p', { className: 'src', textContent: C.foot, style: 'max-width:80ch' }))
+}
+
 // ---------------------------------------------------------------- beyond accuracy
 
 function beyond(d) {
@@ -289,7 +311,7 @@ function liga(L) {
 const get = (u) => fetch(u).then((r) => (r.ok ? r.json() : Promise.reject(new Error(u))))
 get('data/results.json').then((d) => {
   exam(d)
-  models(d); lab(d); rowsChart(d); series(d); map(d); beyond(d)
+  models(d); lab(d); rowsChart(d); series(d); map(d); errors(d); beyond(d)
   $('#method').append(...COPY.method.map((t) => el('p', { textContent: t })))
 }).catch((e) => { $('#lead').textContent = 'No se han podido cargar los resultados. Prueba a recargar la página.'; console.error(e) })
 get('data/league.json').then(liga).catch(() => $('#liga').remove())

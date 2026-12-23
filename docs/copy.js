@@ -32,6 +32,7 @@ export const COPY = {
     rows: { title: 'Con 50 ejemplos, una simple recta dobla a Random Forest', text: 'El modelo lineal arranca con 80 puntos y ahí se queda. Los árboles empiezan muy por debajo y lo alcanzan hacia las 250 filas. TabICL va por delante en todos los tamaños.' },
     series: { title: 'Chronos-3 falla un 29 % menos que repetir lo de siempre', text: 'La vara de medir es muy simple: repetir el día, la semana o el año anterior. Entre los demás, ninguno se separa con claridad de ella; los dos que ya venían aprendidos, sí.' },
     map: { title: 'Cada problema tiene su dueño', text: 'Cada fila es una pregunta real y cada columna un modelo. Toca una casilla para ver la nota.' },
+    errors: { title: 'Cuánto se equivoca, en euros y en minutos', text: 'El RMSE y el MAE dicen cuánto falla el modelo en las unidades de cada pregunta. El MAE es el fallo medio. El RMSE castiga más los fallos grandes, y por eso siempre es igual o mayor. La última columna es el RMSE de no usar ningún modelo y responder siempre lo mismo.' },
     beyond: { title: 'Lo que la nota no cuenta', text: 'TabICL tarda 28 segundos donde XGBoost tarda menos de una décima, los dos en un solo procesador. Y la red neuronal es la que más cambia de respuesta si se la vuelve a entrenar con casi los mismos datos.' },
   },
   lab: { order: ['stretch', 'rows', 'interactions', 'useless', 'signal', 'nonlinear', 'drift', 'positives'], start: {}, notes: {
@@ -44,6 +45,13 @@ export const COPY = {
     drift: 'Las reglas cambian después de entrenar. Con la mitad de la señal cambiada, ninguno pasa de 28 puntos: elegir modelo ya no arregla nada.',
     positives: 'Aquí 0 es echar una moneda al aire. Con pocos casos positivos los árboles aguantan bien. La red, tal como la configuramos, para de aprender demasiado pronto y se queda en la moneda.',
   } },
+  errors: {
+    title: '¿Y si cambiamos la vara de medir?',
+    text: 'La nota del examen usa R², porque permite comparar euros con minutos. Aquí están las reglas que se examinan con tablas reales, corregidas también con RMSE y MAE. Las que cambian van en negrita.',
+    metrics: { r2: 'R² (la nota)', rmse: 'RMSE', mae: 'MAE', rmse_units: 'RMSE en sus unidades', mae_units: 'MAE en sus unidades' },
+    verdict: { confirmed: 'Correcta', busted: 'Falsa', tie: 'Da igual', unproven: 'Sin demostrar' },
+    foot: 'En 11 de las 19 preguntas numéricas los modelos aprendieron el logaritmo de la respuesta. Las tres primeras columnas miden el error en esa escala, la misma en la que aprendieron. Las dos últimas deshacen el logaritmo, y ahí unos pocos casos enormes pesan mucho. Las preguntas de sí o no usan siempre AUC.',
+  },
   series: { title: 'Compruébalo tú', start: 'bus_riders', model: 'chronos' },
   own: 'Pregunta nuestra',
   method: [

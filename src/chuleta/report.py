@@ -9,8 +9,8 @@ import numpy as np
 import pandas as pd
 import yaml
 
+from . import errors, stats
 from . import series as S
-from . import stats
 from .sources import ROOT
 from .store import read_export
 from .tasks import SPECS
@@ -168,9 +168,41 @@ def examples(runs: pd.DataFrame) -> dict:
     return out
 
 
+def in_units(refits: pd.DataFrame) -> dict:
+    """RMSE and MAE of every model on every numeric question, in euros, minutes or passengers."""
+    refits = refits[refits["variant"].isin(OK)]
+    tuned = stats.with_both_variants(refits)
+    tuned = tuned[tuned["variant"] == "tuned"]
+    tables = {m: tuned.pivot_table(index="task", columns="model", values=f"{m}_units") for m in ("rmse", "mae")}
+    return {
+        t: {"unit": errors.UNITS[t][0], **{m: table.loc[t].to_dict() for m, table in tables.items()}}
+        for t in tables["rmse"].index
+    }
+
+
+def by_metric(rules: dict, runs: dict, refits: pd.DataFrame) -> dict:
+    """The rules judged on real tables, judged again with other error measures. Only R² counts for the grade."""
+    key = ["job", "model", "variant"]
+    found = {}
+    for name in ("tabular", "curve"):
+        d = runs[name].copy()
+        d["rmse"] = np.sqrt((1 - d["score"]).clip(lower=0))  # RMSE in standard deviations of the test target
+        found[name] = {"r2": runs[name], **{m: errors.rescored(d, m) for m in ("rmse", "mae")}}
+    units = runs["tabular"].merge(refits[[*key, "rmse_units", "mae_units"]], on=key, how="left", validate="1:1")
+    for m in ("rmse_units", "mae_units"):
+        found["tabular"][m] = errors.rescored(units, m)
+    out = {}
+    for rule in rules["rules"] + rules["bonus"]:
+        for metric, table in found.get(rule["test"]["experiment"], {}).items():
+            r = stats.judge(rule, table, rules["margin"])
+            out.setdefault(rule["id"], {})[metric] = {k: r[k] for k in ("verdict", "mean", "low", "high", "wins", "n")}
+    return out
+
+
 def build() -> dict:
     rules, labels = stats.load_rules(), yaml.safe_load(LABELS.read_text())
     runs = {name: read_export(name) for name in ("tabular", "curve", "synthetic", "series", "short")}
+    refits = read_export("errors")
     judged = []
     for group in ("rules", "bonus"):
         for rule in rules[group]:
@@ -194,6 +226,8 @@ def build() -> dict:
         "checks": checks,
         "rules": judged,
         "tabular": tabular(runs["tabular"]),
+        "errors": in_units(refits),
+        "metrics": by_metric(rules, runs, refits),
         "curve": curve(runs["curve"]),
         "synthetic": synthetic(runs["synthetic"]),
         "series": forecasting(runs["series"], runs["short"]),

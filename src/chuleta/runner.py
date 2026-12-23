@@ -144,6 +144,10 @@ def plan(experiment: str) -> tuple[object, list[tuple[str, str]]]:
         return tabular_job, [(f"{t}#{r}", m) for r in range(REPEATS) for t in names for m in MODELS]
     if experiment == "check-tables":
         return tabular_job, [(f"{t}#{r}", m) for r in range(REPEATS) for t in names for m in CHECKS]
+    if experiment == "errors":  # numeric tables again, with the parameters already found, to get errors in their units
+        from .errors import UNITS, refit_job
+
+        return refit_job, [(f"{t}#{r}", m) for r in range(REPEATS) for t in sorted(UNITS) for m in MODELS]
     if experiment == "curve":
         return curve_job, [
             (f"{t}#{r}#{n}", m) for r in range(3) for n in CURVE_ROWS for t in CURVE_TASKS for m in CURVE_MODELS
