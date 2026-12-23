@@ -9,7 +9,8 @@ from concurrent.futures import ProcessPoolExecutor, as_completed
 import numpy as np
 from threadpoolctl import threadpool_limits
 
-from . import store, synth
+from . import errors, store, synth
+from . import expansion as E
 from . import tasks as T
 from .tabular import CHECKS, EVERY_MODEL, MODELS, evaluate, scores, split, tune
 
@@ -63,17 +64,22 @@ def _tabular_split(task: str, seed: int, rows: int, test: int):
     return kind, k, keep(a), y[a], (group[a] if group is not None else None), keep(b), y[b]
 
 
-def tabular_job(job: str, model: str) -> list[dict]:
+def tabular_job(job: str, model: str, train: int = TRAIN, test: int = TEST, budget: float = BUDGET) -> list[dict]:
     task, seed = job.rsplit("#", 1)
     seed = int(seed)
-    kind, k, X, y, g, Xt, yt = _tabular_split(task, seed, TRAIN, TEST)
+    kind, k, X, y, g, Xt, yt = _tabular_split(task, seed, train, test)
+    if model == "tabpfn" and len(X) > E.PFN_LIMIT:  # already shuffled, so this is a random sample
+        X, y = X.iloc[: E.PFN_LIMIT], y[: E.PFN_LIMIT]
     info = dict(task=task, seed=seed, kind=kind, rows=len(X), features=X.shape[1], classes=k)
-    _, metrics = _fit_score(model, kind, {}, seed, X, y, Xt, yt, k)
+    units = lambda p: errors.in_units(task, yt, p) if T.SPECS[task].stage == 2 and not k else {}  # noqa: E731
+    pred, metrics = _fit_score(model, kind, {}, seed, X, y, Xt, yt, k)
+    metrics.update(units(pred))
     rows = [dict(job=job, model=model, variant="default", info=info, metrics=metrics)]
     if EVERY_MODEL[model].space is None:
         return rows
-    params, history = tune(model, kind, X, y, g, k, seed, BUDGET)
+    params, history = tune(model, kind, X, y, g, k, seed, budget)
     pred, metrics = _fit_score(model, kind, params, seed, X, y, Xt, yt, k)
+    metrics.update(units(pred))
     # Stability: retrain on a random 90 % with another seed and see how much the answers move.
     part = np.random.default_rng(seed + 100).permutation(len(X))[: int(0.9 * len(X))]
     again, _ = _fit_score(model, kind, params, seed + 100, X.iloc[part], y[part], Xt, yt, k)
@@ -87,6 +93,12 @@ def tabular_job(job: str, model: str) -> list[dict]:
     }
     rows.append(dict(job=job, model=model, variant="tuned", info=info, metrics=metrics))
     return rows
+
+
+def more_job(job: str, model: str) -> list[dict]:
+    if job.rsplit("#", 1)[0] in E.LARGE:
+        return tabular_job(job, model, E.LARGE_TRAIN, E.LARGE_TEST, E.LARGE_BUDGET)
+    return tabular_job(job, model)
 
 
 def curve_job(job: str, model: str) -> list[dict]:
@@ -114,13 +126,14 @@ def synth_job(job: str, model: str) -> list[dict]:
     return [dict(job=job, model=model, variant="default", info=info, metrics=metrics)]
 
 
-def series_job(job: str, model: str, budget: float = 8.0) -> list[dict]:
+def series_job(job: str, model: str, budget: float = 8.0, path=None) -> list[dict]:
     from . import forecast as F
     from . import series as S
 
     _torch_one_core()
     name, position, length = job.split("#")
-    freq, y = S.load()[name]
+    freq, y = S.load(path or S.PATH)[name]
+    y.attrs = {"country": "US" if name.startswith("bikes_") else "ES"}  # Prophet knows the holidays of each country
     settings, o = S.SETTINGS[freq], int(position)
     past = y.iloc[max(0, o - (int(length) or F.HISTORY[freq])) : o]
     actual = y.iloc[o : o + settings["horizon"]].to_numpy()
@@ -138,16 +151,25 @@ def series_job(job: str, model: str, budget: float = 8.0) -> list[dict]:
     return [dict(job=job, model=model, variant="", info=info, metrics={**metrics, "seconds": seconds})]
 
 
+def more_series_job(job: str, model: str) -> list[dict]:
+    return series_job(job, model, path=E.SERIES)
+
+
 def plan(experiment: str) -> tuple[object, list[tuple[str, str]]]:
-    names = sorted(T.SPECS)
+    names = sorted(n for n, s in T.SPECS.items() if s.stage == 1)
+    if experiment == "tabular-more":
+        return more_job, [(f"{t}#{r}", m) for r in range(E.REPEATS) for m in MODELS for t in E.TABLES]
+    if experiment == "curve-more":
+        return curve_job, [
+            (f"{t}#{r}#{n}", m) for r in range(3) for n in E.CURVE_ROWS for t in E.CURVE for m in CURVE_MODELS
+        ]  # fmt: skip
     if experiment == "tabular":
         return tabular_job, [(f"{t}#{r}", m) for r in range(REPEATS) for t in names for m in MODELS]
     if experiment == "check-tables":
         return tabular_job, [(f"{t}#{r}", m) for r in range(REPEATS) for t in names for m in CHECKS]
     if experiment == "errors":  # numeric tables again, with the parameters already found, to get errors in their units
-        from .errors import UNITS, refit_job
-
-        return refit_job, [(f"{t}#{r}", m) for r in range(REPEATS) for t in sorted(UNITS) for m in MODELS]
+        numeric = [t for t in names if T.SPECS[t].kind == "reg"]
+        return errors.refit_job, [(f"{t}#{r}", m) for r in range(REPEATS) for t in numeric for m in MODELS]
     if experiment == "curve":
         return curve_job, [
             (f"{t}#{r}#{n}", m) for r in range(3) for n in CURVE_ROWS for t in CURVE_TASKS for m in CURVE_MODELS
@@ -160,6 +182,9 @@ def plan(experiment: str) -> tuple[object, list[tuple[str, str]]]:
     from . import series as S
     from .forecast import FORECASTERS
 
+    if experiment == "series-more":
+        more = S.load(E.SERIES).items()
+        return more_series_job, [(f"{n}#{o}#0", m) for n, (f, y) in more for o in S.origins(y, f) for m in FORECASTERS]
     data = S.load()
     if experiment == "series":
         return series_job, [

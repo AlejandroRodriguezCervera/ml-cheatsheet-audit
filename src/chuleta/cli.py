@@ -14,14 +14,25 @@ def data(download: bool = typer.Option(True, help="Fetch the raw open data first
 
     if download:
         sources.download_all()
-    for name in tasks.SPECS:
+    first = list(tasks.SPECS)
+    from . import expansion
+
+    if download:
+        expansion.download()
+    for name in expansion.TABLES:
+        shape = tasks.materialise(name, expansion.MAX_LARGE if name in expansion.LARGE else tasks.MAX_ROWS).shape
+        typer.echo(f"{name:44s}{shape}")
+    typer.echo(f"more series: {expansion.build_series()['series'].nunique()}")
+    for name in first:
         typer.echo(f"{name:24s}{tasks.materialise(name).shape}")
     typer.echo(f"series: {series.build()['series'].nunique()}")
 
 
 @app.command()
 def run(
-    experiment: str = typer.Argument(help="tabular, curve, synthetic, series, short, check-tables or errors"),
+    experiment: str = typer.Argument(
+        help="tabular, curve, synthetic, series, short, check-tables, errors, or tabular-more, curve-more, series-more"
+    ),
     workers: int = typer.Option(4, help="Parallel jobs; each one uses a single core."),
     minutes: float = typer.Option(None, help="Stop starting new jobs after this long. Run again to continue."),
     model: list[str] = typer.Option(None, help="Only these models."),

@@ -61,7 +61,7 @@ def prophet(y, freq, h, budget, seed):
 
     model = Prophet(interval_width=0.8, uncertainty_samples=300)
     if freq != "MS":  # the Prophet docs advise against holidays on monthly data
-        model.add_country_holidays("ES")
+        model.add_country_holidays(y.attrs.get("country", "ES"))
     model.fit(pd.DataFrame({"ds": y.index, "y": y.to_numpy()}), seed=seed)
     future = pd.DataFrame({"ds": pd.date_range(y.index[-1], periods=h + 1, freq=freq)[1:]})
     out = model.predict(future)

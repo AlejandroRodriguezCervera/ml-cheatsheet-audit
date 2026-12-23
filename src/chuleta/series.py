@@ -207,8 +207,8 @@ def build() -> pd.DataFrame:
     return df
 
 
-def load() -> dict[str, tuple[str, pd.Series]]:
-    df = pd.read_parquet(PATH)
+def load(path=PATH) -> dict[str, tuple[str, pd.Series]]:
+    df = pd.read_parquet(path)
     out = {}
     for name, g in df.groupby("series"):
         y = g.set_index("ds")["y"]

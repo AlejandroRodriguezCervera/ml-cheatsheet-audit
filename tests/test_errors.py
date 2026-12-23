@@ -4,10 +4,11 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from chuleta import errors, tasks
+from chuleta import errors, expansion, tasks
 
 
 def test_every_numeric_question_has_a_unit():
+    assert expansion.TABLES
     assert set(errors.UNITS) == {n for n, s in tasks.SPECS.items() if s.kind == "reg"}
 
 

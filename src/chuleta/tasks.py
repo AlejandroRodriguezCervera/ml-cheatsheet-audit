@@ -46,6 +46,7 @@ class Spec:
     question: str
     source: str
     build: Callable[[], pd.DataFrame]
+    stage: int = 1  # 2 = added in the expanded round
 
 
 SPECS: dict[str, Spec] = {}
@@ -665,13 +666,13 @@ def appointment_happy():
 # ---------------------------------------------------------------- materialise
 
 
-def materialise(name: str) -> pd.DataFrame:
+def materialise(name: str, most: int = MAX_ROWS) -> pd.DataFrame:
     """Build a task, cap its size and store it so that nobody needs the 1.2 GB of raw files."""
     spec = SPECS[name]
     df = spec.build().replace([np.inf, -np.inf], np.nan)
     df = df[df["target"].notna()]
-    if len(df) > MAX_ROWS:
-        df = df.sample(MAX_ROWS, random_state=0)
+    if len(df) > most:
+        df = df.sample(most, random_state=0)
     df = df.reset_index(drop=True)
     for c in df.columns:
         if pd.api.types.is_numeric_dtype(df[c]) and c != "target":

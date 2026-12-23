@@ -38,6 +38,14 @@ UNITS = {
     "neighbourhood_income": ("euros", np.exp),
     "bus_riders": ("viajeros", np.expm1),
     "city_satisfaction": ("puntos sobre 10", SAME),
+    # second round
+    "barcelona_flats": ("euros", np.exp),
+    "valencia_flats": ("euros", np.exp),
+    "fuel_price": ("euros por litro", SAME),
+    "street_noise": ("decibelios", SAME),
+    "video_transcoding_time_prediction": ("segundos", np.exp),
+    "superconductivity": ("grados kelvin", SAME),
+    "blood_tests_drink_prediction": ("copas al día", np.expm1),
 }
 
 
