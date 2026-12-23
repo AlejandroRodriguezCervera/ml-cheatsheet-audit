@@ -135,7 +135,6 @@ def _lagged(kind: str):
         origins = np.arange(m, len(v) - h + 1)
         if len(origins) < 4:
             return seasonal_naive(y, freq, h, budget, seed)
-        origins = origins[-250:] if freq != "h" else origins[-600::3]
         X, scale = lag_table(v, index, origins, h, m, freq)
         target = np.concatenate([v[o : o + h] for o in origins])
         z = (target - scale[:, 0]) / scale[:, 1]

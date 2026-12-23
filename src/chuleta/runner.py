@@ -11,7 +11,7 @@ from threadpoolctl import threadpool_limits
 
 from . import store, synth
 from . import tasks as T
-from .tabular import MODELS, evaluate, scores, split, tune
+from .tabular import CHECKS, EVERY_MODEL, MODELS, evaluate, scores, split, tune
 
 BUDGET = 20.0  # seconds of single-core search per model and split
 TRAIN, TEST = 3000, 1000
@@ -46,7 +46,7 @@ def _torch_one_core():
 
 def _fit_score(name, kind, params, seed, X, y, Xt, yt, k):
     start = time.perf_counter()
-    model = MODELS[name].make(kind, params, seed).fit(X, y)
+    model = EVERY_MODEL[name].make(kind, params, seed).fit(X, y)
     fitted = time.perf_counter()
     pred = scores(model, Xt, k)
     end = time.perf_counter()
@@ -70,7 +70,7 @@ def tabular_job(job: str, model: str) -> list[dict]:
     info = dict(task=task, seed=seed, kind=kind, rows=len(X), features=X.shape[1], classes=k)
     _, metrics = _fit_score(model, kind, {}, seed, X, y, Xt, yt, k)
     rows = [dict(job=job, model=model, variant="default", info=info, metrics=metrics)]
-    if MODELS[model].space is None:
+    if EVERY_MODEL[model].space is None:
         return rows
     params, history = tune(model, kind, X, y, g, k, seed, BUDGET)
     pred, metrics = _fit_score(model, kind, params, seed, X, y, Xt, yt, k)
@@ -95,7 +95,7 @@ def curve_job(job: str, model: str) -> list[dict]:
     kind, k, X, y, g, Xt, yt = _tabular_split(task, seed, rows, 2000)
     if len(X) < rows * 0.9 or (k and len(np.unique(y)) < k):
         return [dict(job=job, model=model, variant="skipped", info={}, metrics={})]
-    params = tune(model, kind, X, y, g, k, seed, CURVE_BUDGET)[0] if MODELS[model].space else {}
+    params = tune(model, kind, X, y, g, k, seed, CURVE_BUDGET)[0] if EVERY_MODEL[model].space else {}
     _, metrics = _fit_score(model, kind, params, seed, X, y, Xt, yt, k)
     info = dict(task=task, seed=seed, kind=kind, rows=rows)
     return [dict(job=job, model=model, variant="tuned", info=info, metrics=metrics)]
@@ -124,10 +124,11 @@ def series_job(job: str, model: str, budget: float = 8.0) -> list[dict]:
     settings, o = S.SETTINGS[freq], int(position)
     past = y.iloc[max(0, o - (int(length) or F.HISTORY[freq])) : o]
     actual = y.iloc[o : o + settings["horizon"]].to_numpy()
+    contender = F.FORECASTERS[model]
     if model in ("chronos", "timesfm"):
-        F.FORECASTERS[model].run(past, freq, settings["horizon"], budget, 0)  # load weights off the clock
+        contender.run(past, freq, settings["horizon"], budget, 0)  # load weights off the clock
     start = time.perf_counter()
-    out = F.FORECASTERS[model].run(past, freq, settings["horizon"], budget, 0)
+    out = contender.run(past, freq, settings["horizon"], budget, 0)
     seconds = time.perf_counter() - start
     # Errors are scaled with the full past so that short and long histories stay comparable.
     metrics = F.evaluate(y.iloc[max(0, o - F.HISTORY[freq]) : o], actual, out, settings["season"])
@@ -141,6 +142,8 @@ def plan(experiment: str) -> tuple[object, list[tuple[str, str]]]:
     names = sorted(T.SPECS)
     if experiment == "tabular":
         return tabular_job, [(f"{t}#{r}", m) for r in range(REPEATS) for t in names for m in MODELS]
+    if experiment == "check-tables":
+        return tabular_job, [(f"{t}#{r}", m) for r in range(REPEATS) for t in names for m in CHECKS]
     if experiment == "curve":
         return curve_job, [
             (f"{t}#{r}#{n}", m) for r in range(3) for n in CURVE_ROWS for t in CURVE_TASKS for m in CURVE_MODELS

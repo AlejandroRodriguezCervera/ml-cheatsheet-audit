@@ -178,8 +178,20 @@ def build() -> dict:
             judged.append({**result, "group": group, "rule": rule["rule"], "regla": rule["regla"],
                            "claim": rule["claim"], "source": rule["source"],
                            "unit": rule["test"]["experiment"]})  # fmt: skip
+    # Two honesty checks: the first run of the lag models saw less history than the LSTM, and the net held out rows.
+    lagged = ["xgboost", "forest", "ridge"]
+    first = pd.concat([runs["series"][~runs["series"]["model"].isin(lagged)], read_export("series-first")])
+    by_id = {r["id"]: r for r in rules["rules"]}
+    net = {**by_id["no-nets-on-tables"], "test": {**by_id["no-nets-on-tables"]["test"], "b": ["mlp_full", "tuned"]}}
+    checks = {
+        "lstm-series": stats.judge(by_id["lstm-series"], first, rules["margin"]),
+        "no-nets-on-tables": stats.judge(
+            net, pd.concat([runs["tabular"], read_export("check-tables")]), rules["margin"]
+        ),
+    }
     out = {
         "labels": labels,
+        "checks": checks,
         "rules": judged,
         "tabular": tabular(runs["tabular"]),
         "curve": curve(runs["curve"]),

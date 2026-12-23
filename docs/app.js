@@ -232,7 +232,7 @@ function series(d) {
     tip: `${names[m]}: ${signed((v.error - 1) * 100)} % de error\nfrente a repetir el ciclo anterior\nEl mejor en ${v.wins} series`,
   }))
   const lo = Math.floor(Math.min(...rows.map((r) => r.low), -10) / 10) * 10, hi = Math.min(40, Math.ceil(Math.max(...rows.map((r) => r.high), 5) / 10) * 10), ticks = []
-  for (let t = lo; t <= hi; t += 10) ticks.push(t)
+  for (let t = lo; t <= hi; t += wide() ? 10 : 20) ticks.push(t)
   let name = COPY.series.start, model = COPY.series.model
   const holder = el('div'), pick = el('select', { ariaLabel: 'Serie' }, Object.entries(d.labels.series).filter(([s]) => S.examples[s]).sort((a, b) => a[1].localeCompare(b[1], 'es')).map(([s, t]) => el('option', { value: s, textContent: t, selected: s === name })))
   pick.onchange = () => { name = pick.value; draw() }
@@ -266,7 +266,7 @@ function series(d) {
 
 function beyond(d) {
   const box = head('beyond'), M = Object.entries(d.tabular.models).filter(([m]) => m !== 'sklearn_map').sort((a, b) => b[1].skill - a[1].skill)
-  const cols = [['Puntos', (v) => v.skill * 100, 0, 1], ['Error al decir su seguridad', (v) => v.ece * 100, 1, -1], ['Cambia de idea al reentrenar', (v) => v.wobble * 100, 1, -1], ['Segundos en responder', (v) => v.seconds, 2, -1]]
+  const cols = [['Puntos', (v) => v.skill * 100, 0, 1], ['Error al decir su seguridad', (v) => v.ece * 100, 1, -1], ['Cambia de idea al reentrenar', (v) => v.wobble * 100, 1, -1], ['Segundos en aprender y responder', (v) => v.seconds, 2, -1]]
   const best = cols.map(([, f, , s]) => Math.max(...M.map(([, v]) => (f(v) || null) == null ? -1e9 : s * f(v))))
   const has = (v, i) => !(i === 1 && v.ece == null) && !(i === 2 && v.wobble == null)
   box.append(el('div', { className: 'scroll' }, el('table', { className: 't' }, el('thead', {}, el('tr', {}, el('th', { textContent: 'Modelo' }), cols.map((c) => el('th', { textContent: c[0], scope: 'col' })))),

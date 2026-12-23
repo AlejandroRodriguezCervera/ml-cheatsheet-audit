@@ -221,6 +221,16 @@ MODELS: dict[str, Model] = {
     "tabpfn": Model("TabPFN v2", "foundation", _tabpfn),
 }  # fmt: skip
 
+# Added after the first results: the benchmark's net holds out 10 % of its rows to decide when to stop, which can
+# stop it too soon when positives are rare. This one trains on every row, as scikit-learn does by default.
+CHECKS = {
+    "mlp_full": Model(
+        "Neural net, all rows", "neural",
+        lambda kind, p, seed: _mlp(kind, {**p, "early_stopping": False}, seed), MODELS["mlp"].space,
+    ),
+}  # fmt: skip
+EVERY_MODEL = {**MODELS, **CHECKS}
+
 
 def scores(estimator, X, n_classes: int) -> np.ndarray:
     """Predictions as (rows, classes) probabilities or a plain vector for regression."""
@@ -292,7 +302,7 @@ def _inner(y, group, kind: str, seed: int):
 
 def tune(name: str, kind: str, X, y, group, n_classes: int, seed: int, budget: float, max_trials: int = 60):
     """Random-start TPE search that stops when the time budget is spent. Trial 0 is the default."""
-    model, folds, start = MODELS[name], _inner(y, group, kind, seed), time.perf_counter()
+    model, folds, start = EVERY_MODEL[name], _inner(y, group, kind, seed), time.perf_counter()
     history: list[tuple[float, float]] = []
 
     def value(params) -> float:
