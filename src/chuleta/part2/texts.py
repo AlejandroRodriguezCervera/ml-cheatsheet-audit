@@ -16,7 +16,7 @@ from sklearn.naive_bayes import MultinomialNB
 from sklearn.pipeline import make_pipeline
 from torch import nn
 
-from .common import HOME, chosen, keep_classes, linear, metrics, split
+from .common import HOME, chosen, keep_classes, linear, metrics, middle_of_the_best, split
 
 RAW = HOME / "text"
 POOL = 6_000
@@ -234,6 +234,33 @@ def job(name: str, model: str) -> list[dict]:
             metrics=metrics(y[b], pred, time.perf_counter() - start),
         )
     ]
+
+
+CHECK = ["bayes", "tfidf", "frozen"]
+
+
+def check_job(name: str, model: str) -> list[dict]:
+    """Not graded. The plan gave the linear models C <= 100, too little for the frozen network, whose numbers are tiny,
+    and settled ties with the smallest C, which answers the commonest class. This repeats them without both problems."""
+    task, size, seed = name.split("#")
+    texts, y = load(task)
+    a, b = split(y, int(size), int(seed), TEST)
+    wide, X, start = [1, 10, 100, 1_000, 10_000], texts, time.perf_counter()
+    words = TfidfVectorizer(ngram_range=(1, 2), sublinear_tf=True, strip_accents="unicode", max_features=100_000)
+    if model == "bayes":
+        pipe, grid = make_pipeline(words, MultinomialNB()), {"multinomialnb__alpha": [0.01, 0.03, 0.1, 0.3, 1]}
+    elif model == "tfidf":
+        pipe, grid = make_pipeline(words, LogisticRegression(max_iter=5_000)), {"logisticregression__C": wide}
+    else:
+        X, pipe, grid = embeddings(task), LogisticRegression(max_iter=5_000), {"C": wide}
+    fitted = chosen(pipe, grid, X[a], y[a], int(seed), refit=middle_of_the_best)
+    info = dict(task=task, rows=int(size), used=len(a), seed=int(seed), classes=int(y.max()) + 1)
+    result = metrics(y[b], fitted.predict(X[b]), time.perf_counter() - start)
+    return [dict(job=name, model=model, variant="default", info=info, metrics=result)]
+
+
+def check_plan() -> list[tuple[str, str]]:
+    return [(j, m) for j, m in plan() if m in CHECK]
 
 
 def plan() -> list[tuple[str, str]]:

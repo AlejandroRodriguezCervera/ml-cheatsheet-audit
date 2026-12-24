@@ -43,12 +43,20 @@ def folds(y: np.ndarray, seed: int) -> StratifiedKFold | None:
     return StratifiedKFold(min(3, fewest), shuffle=True, random_state=seed) if fewest >= 2 else None
 
 
-def chosen(model, grid: dict, X, y, seed: int):
+def chosen(model, grid: dict, X, y, seed: int, refit=True):
     """Pick one setting by cross-validation; with a single example of some class there is nothing to validate on."""
     cv = folds(y, seed)
     if cv is None:
         return model.fit(X, y)
-    return GridSearchCV(model, grid, cv=cv, scoring="balanced_accuracy", n_jobs=1).fit(X, y).best_estimator_
+    return (
+        GridSearchCV(model, grid, cv=cv, scoring="balanced_accuracy", n_jobs=1, refit=refit).fit(X, y).best_estimator_
+    )
+
+
+def middle_of_the_best(results: dict) -> int:
+    """With a handful of examples many settings tie; GridSearchCV would keep the first, which is the most timid one."""
+    best = np.flatnonzero(np.isclose(results["mean_test_score"], np.nanmax(results["mean_test_score"])))
+    return int(best[len(best) // 2])
 
 
 def linear(X, y, seed: int):

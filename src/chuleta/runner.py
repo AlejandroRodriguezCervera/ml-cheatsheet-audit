@@ -156,7 +156,7 @@ def more_series_job(job: str, model: str) -> list[dict]:
     return series_job(job, model, path=E.SERIES)
 
 
-SECOND_EXAM = ("images", "texts", "big", "speed")
+SECOND_EXAM = ("images", "texts", "big", "speed", "texts-check")
 
 
 def plan(experiment: str) -> tuple[object, list[tuple[str, str]]]:
@@ -167,6 +167,8 @@ def plan(experiment: str) -> tuple[object, list[tuple[str, str]]]:
             return (big.job, big.plan()) if experiment == "big" else (big.speed_job, big.speed_plan())
         from .part2 import images, texts
 
+        if experiment == "texts-check":
+            return texts.check_job, texts.check_plan()
         part = images if experiment == "images" else texts
         return part.job, part.plan()
     names = sorted(n for n, s in T.SPECS.items() if s.stage == 1)
