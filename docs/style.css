@@ -64,3 +64,4 @@ details{margin-top:14px;font-size:16px}summary{cursor:pointer;color:var(--soft);
 footer{max-width:1050px;margin:0 auto;padding:28px 18px 48px;font-size:16px;color:var(--soft);display:flex;flex-wrap:wrap;gap:6px 32px;justify-content:space-between}
 @media(max-width:760px){.q{grid-template-columns:minmax(0,1fr)}.cols{columns:1}header{padding-top:0}#grade{position:static;width:150px;margin:18px 0 0}.map .n{line-height:22px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+.what{display:flex;gap:12px;align-items:center;text-align:left}.what img{border-radius:3px;flex:none}.what small{display:block;font-size:14px;color:var(--soft)}

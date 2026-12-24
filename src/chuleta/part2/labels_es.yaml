@@ -1,0 +1,54 @@
+models:
+  dummy: Sin mirar los datos
+  linear: Lineal sobre píxeles
+  xgboost: XGBoost
+  lightgbm: LightGBM
+  cnn_plain: Red desde cero, sin aumentar
+  cnn: Red desde cero
+  resnet18: ResNet-18 preentrenada
+  dinov2: DINOv2 preentrenada
+  bayes: Naive Bayes
+  tfidf: Contar palabras + logística
+  frozen: Transformer sin tocar
+  finetuned: Transformer afinado
+  sgd: Lineal con SGD
+  mlp: Red neuronal
+tasks:
+  blood_mnist: ¿Qué célula de la sangre es?
+  breast_mnist: ¿Es maligno este bulto en el pecho?
+  oct_mnist: ¿Qué enfermedad tiene esta retina?
+  organa_mnist: ¿Qué órgano se ve en el TAC?
+  path_mnist: ¿Qué tejido hay en esta biopsia de colon?
+  pneumonia_mnist: ¿Hay neumonía en esta radiografía?
+  retina_mnist: ¿Cómo de grave es esta retinopatía?
+  tissue_mnist: ¿Qué célula del riñón es?
+  fashion: ¿Qué prenda es?
+  eurosat: ¿Qué hay en este terreno visto desde un satélite?
+  beans: ¿Qué enfermedad tiene esta hoja de judía?
+  trash: ¿De qué material es esta basura?
+  brain: ¿Qué tumor se ve en esta resonancia?
+  pets: ¿De qué raza es esta mascota?
+  wikipedia: ¿De qué trata este artículo de Wikipedia?
+  banking: ¿Qué quiere este cliente del banco?
+  assistant_es: ¿Qué le piden al asistente de voz? (español)
+  toxic: ¿Es tóxico este comentario?
+  finance: ¿Es buena o mala esta noticia de bolsa?
+  medical: ¿Qué enfermedad estudia este artículo médico?
+  headlines: ¿De qué sección es este titular?
+  clauses: ¿Qué tipo de cláusula es?
+  hotels_es: ¿Cuántas estrellas da esta opinión? (español)
+  news_es: ¿De qué habla esta noticia? (español)
+  complaints: ¿Sobre qué producto se quejan?
+  games: ¿Recomienda el videojuego?
+  papers: ¿De qué campo es este artículo científico?
+  contracts_es: ¿Qué tipo de contrato público es? (español)
+  higgs: ¿Es un bosón de Higgs?
+  used_cars: ¿Cuánto piden por este coche?
+  city_noise: ¿Cuánto ruido hay en esta calle de Barcelona?
+  fuel_price: ¿A cuánto está la gasolina en esta estación?
+  max_temperature: ¿Qué temperatura máxima hará aquí?
+  road_traffic: ¿Cuántos coches pasan por esta calle de Madrid?
+  phone_masts: ¿Es 4G esta antena?
+  house_price: ¿Por cuánto se vendió esta casa inglesa?
+  bike_trip: ¿Cuánto dura este viaje en bici?
+  bird_or_not: ¿Es un pájaro lo que han visto?

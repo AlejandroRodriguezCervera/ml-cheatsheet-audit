@@ -1,0 +1,31 @@
+export const COPY = {
+  lead: 'Texto provisional.',
+  key: 'Cada punto azul es un conjunto de datos. Si cae a la derecha, la regla acierta ahí; a la izquierda, falla. El punto rojo es la media y la raya roja, el margen de duda.',
+  verdict: { confirmed: 'Correcto.', busted: 'Falso.', tie: 'Da igual.', unproven: 'Sin demostrar.' },
+  rules: {
+    'cnn-images': { left: 'XGBoost', right: 'red desde cero', note: 'x', sources: [{ text: 'LeCun, Bengio y Hinton, 2015', url: 'https://doi.org/10.1038/nature14539' }] },
+    'transfer-images': { left: 'red desde cero', right: 'ya entrenada', note: 'x', sources: [{ text: 'curso CS231n de Stanford', url: 'https://cs231n.github.io/transfer-learning/' }] },
+    'augment-images': { left: 'sin aumentar', right: 'aumentando', note: 'x', sources: [{ text: 'Shorten y Khoshgoftaar, 2019', url: 'https://link.springer.com/doi/10.1186/S40537-019-0197-0' }] },
+    'transformer-text': { left: 'contar palabras', right: 'transformer afinado', note: 'x', sources: [{ text: 'Devlin y otros, 2019', url: 'https://aclanthology.org/N19-1423/' }] },
+    'bayes-text': { left: 'regresión logística', right: 'Naive Bayes', note: 'x', sources: [{ text: 'Ng y Jordan, 2001', url: 'https://papers.nips.cc/paper/2001/hash/7b7a53e239400a13bd6be6c91c4f6c4e-Abstract.html' }] },
+    'frozen-text': { left: 'afinarlo', right: 'dejarlo como viene', note: 'x', sources: [{ text: 'curso CS231n de Stanford', url: 'https://cs231n.github.io/transfer-learning/', caveat: 'lo dice de las imágenes; con textos se repite el mismo consejo' }] },
+    'nets-big': { left: 'XGBoost', right: 'red neuronal', note: 'x', sources: [{ text: 'Andrew Ng, Machine Learning Yearning', url: 'https://home-wordpress.deeplearning.ai/wp-content/uploads/2022/03/andrew-ng-machine-learning-yearning.pdf' }] },
+    'more-data': { left: 'XGBoost, 10.000 filas', right: 'lineal, un millón', note: 'x', sources: [{ text: 'Banko y Brill, 2001', url: 'https://aclanthology.org/P01-1005/' }] },
+    'sgd-big': { left: 'XGBoost', right: 'lineal con SGD', note: 'x', sources: [{ text: 'mapa de scikit-learn', url: 'https://scikit-learn.org/stable/machine_learning_map.html' }] },
+    'lightgbm-fast': { left: 'XGBoost', right: 'LightGBM', note: 'x', sources: [{ text: 'Ke y otros, 2017', url: 'https://proceedings.neurips.cc/paper/2017/file/6449f44a102fde848669bdd9eb6b76fa-Paper.pdf' }] },
+  },
+  sections: {
+    images: { title: 'Imágenes', text: 'x' }, texts: { title: 'Textos', text: 'x' },
+    big: { title: 'Un millón de filas', text: 'x' }, speed: { title: 'Velocidad', text: 'x' },
+  },
+  axis: { images: 'Imágenes para aprender', texts: 'Textos para aprender', big: 'Filas para aprender' },
+  noun: { images: 'imágenes', texts: 'textos', big: 'filas' },
+  first: { images: 'Qué hay que adivinar', texts: 'Qué hay que adivinar', big: 'Pregunta' },
+  short: { resnet18: 'ResNet-18', dinov2: 'DINOv2', cnn: 'Desde cero', tfidf: 'Contar', frozen: 'Sin tocar', finetuned: 'Afinado', sgd: 'Lineal', mlp: 'Red' },
+  scale: {
+    images: 'En la gráfica, 0 es responder sin mirar y 100 el mejor modelo de cada colección. En la tabla está el acierto de cada uno con la muestra grande, contando igual todas las clases. En negrita, el mejor.',
+    texts: 'En la gráfica, 0 es responder sin mirar y 100 el mejor modelo de cada colección. En la tabla está el acierto de cada uno con la muestra grande, contando igual todas las clases. En negrita, el mejor.',
+    big: 'En la gráfica, 0 es responder sin mirar y 100 el mejor resultado de cada tabla, con las filas que sean. En la tabla está la nota con un millón de filas: R² en las preguntas de cuánto y AUC en las de sí o no, por cien. En negrita, el mejor.',
+  },
+  method: ['x'],
+}
