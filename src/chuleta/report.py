@@ -9,10 +9,11 @@ import numpy as np
 import pandas as pd
 import yaml
 
-from . import errors, stats
+from . import errors, expansion, stats
 from . import series as S
 from .sources import ROOT
 from .store import read_export
+from .tasks import OUT as TABLES
 from .tasks import SPECS
 
 LABELS = Path(__file__).with_name("labels_es.yaml")
@@ -51,6 +52,7 @@ def tabular(runs: pd.DataFrame) -> dict:
         "tasks": {
             t: {
                 "kind": SPECS[t].kind,
+                "round": SPECS[t].stage,
                 "scores": raw.loc[t].to_dict(),
                 "skill": tuned.loc[t].to_dict() if t in tuned.index else None,
                 "winner": winners.get(t),
@@ -151,7 +153,7 @@ def forecasting(runs: pd.DataFrame, short: pd.DataFrame) -> dict:
 
 def examples(runs: pd.DataFrame) -> dict:
     """The last forecast of every series, with the recent past, to draw predictions against reality."""
-    out, data = {}, S.load()
+    out, data = {}, S.load() | S.load(expansion.SERIES)
     tail = {"D": 42, "h": 96, "MS": 30}
     for name, g in runs.groupby("series"):
         g = g[g["origin"] == g["origin"].max()]
@@ -170,7 +172,7 @@ def examples(runs: pd.DataFrame) -> dict:
 
 def in_units(refits: pd.DataFrame) -> dict:
     """RMSE and MAE of every model on every numeric question, in euros, minutes or passengers."""
-    refits = refits[refits["variant"].isin(OK)]
+    refits = refits[refits["variant"].isin(OK) & refits["rmse_units"].notna()]
     tuned = stats.with_both_variants(refits)
     tuned = tuned[tuned["variant"] == "tuned"]
     tables = {m: tuned.pivot_table(index="task", columns="model", values=f"{m}_units") for m in ("rmse", "mae")}
@@ -188,7 +190,8 @@ def by_metric(rules: dict, runs: dict, refits: pd.DataFrame) -> dict:
         d = runs[name].copy()
         d["rmse"] = np.sqrt((1 - d["score"]).clip(lower=0))  # RMSE in standard deviations of the test target
         found[name] = {"r2": runs[name], **{m: errors.rescored(d, m) for m in ("rmse", "mae")}}
-    units = runs["tabular"].merge(refits[[*key, "rmse_units", "mae_units"]], on=key, how="left", validate="1:1")
+    units = runs["tabular"].drop(columns=["rmse_units", "mae_units"], errors="ignore")
+    units = units.merge(refits[[*key, "rmse_units", "mae_units"]], on=key, how="left", validate="1:1")
     for m in ("rmse_units", "mae_units"):
         found["tabular"][m] = errors.rescored(units, m)
     out = {}
@@ -199,26 +202,89 @@ def by_metric(rules: dict, runs: dict, refits: pd.DataFrame) -> dict:
     return out
 
 
+SHORT = ("verdict", "mean", "low", "high", "wins", "n")
+
+
+def members() -> dict[str, set[str]]:
+    """Groups of problems, to see whether a verdict depends on the kind of problem. None of them is graded."""
+    first = {t for t, s in SPECS.items() if s.stage == 1}
+    shape = {t: pd.read_parquet(TABLES / f"{t}.parquet") for t in SPECS}
+    columns = {t: d.drop(columns=["target", "__group__"], errors="ignore").shape[1] for t, d in shape.items()}
+    clf = {t for t, s in SPECS.items() if s.kind == "clf"}
+    many = {t for t in clf if shape[t]["target"].nunique() > 2}
+    return {
+        "madrid": first | set(S.load()),
+        "elsewhere": (set(SPECS) - first) | set(S.load(expansion.SERIES)),
+        "spain": set(expansion.SPAIN),
+        "large": set(expansion.LARGE),
+        "tiny": {t for t, d in shape.items() if len(d) <= 400},
+        "wide": {t for t, n in columns.items() if n >= 60},
+        "narrow": {t for t, n in columns.items() if n <= 8},
+        "numeric": set(SPECS) - clf,
+        "binary": clf - many,
+        "multiclass": many,
+    }
+
+
+def by_group(rules: dict, runs: dict) -> dict:
+    """The rules judged on real problems, judged again inside each group with five problems or more."""
+    groups, out = members(), {}
+    for rule in rules["rules"] + rules["bonus"]:
+        kind = rule["test"]["experiment"]
+        if kind not in ("tabular", "curve", "series"):
+            continue
+        table = runs[kind]
+        name = table["series" if kind == "series" else "task"]
+        parts = {g: table[name.isin(names)] for g, names in groups.items()}
+        if kind == "series" and "freq" not in rule["test"]:
+            parts |= {f: table[table["freq"] == f] for f in ("h", "D", "MS")}
+        for g, part in parts.items():
+            if part.empty or part["series" if kind == "series" else "task"].nunique() < 5:
+                continue
+            r = stats.judge(rule, part, rules["margin"])
+            if r["n"] >= 5:
+                out.setdefault(rule["id"], {})[g] = {k: r[k] for k in SHORT}
+    return out
+
+
+def fragile(result: dict, margin: float) -> list[str]:
+    """Problems whose removal, one at a time, would change the verdict."""
+    values = pd.Series(result["differences"])
+    changed = []
+    for name in values.index:
+        rest = values.drop(name).to_numpy(float)
+        if stats.verdict(rest.mean(), *stats.interval(rest), margin) != result["verdict"]:
+            changed.append(name)
+    return changed
+
+
 def build() -> dict:
     rules, labels = stats.load_rules(), yaml.safe_load(LABELS.read_text())
-    runs = {name: read_export(name) for name in ("tabular", "curve", "synthetic", "series", "short")}
-    refits = read_export("errors")
+    first = {name: read_export(name) for name in ("tabular", "curve", "synthetic", "series", "short")}
+    more = {name: read_export(f"{name}-more") for name in ("tabular", "curve", "series")}
+    runs = first | {name: pd.concat([first[name], table], ignore_index=True) for name, table in more.items()}
+    refits = pd.concat([read_export("errors"), more["tabular"]], ignore_index=True)
     judged = []
     for group in ("rules", "bonus"):
         for rule in rules[group]:
             result = stats.judge(rule, runs[rule["test"]["experiment"]], rules["margin"])
-            judged.append({**result, "group": group, "rule": rule["rule"], "regla": rule["regla"],
+            before = stats.judge(rule, first[rule["test"]["experiment"]], rules["margin"])
+            judged.append({**result, "first": {k: before[k] for k in SHORT},
+                           "fragile": fragile(result, rules["margin"]),
+                           "group": group, "rule": rule["rule"], "regla": rule["regla"],
                            "claim": rule["claim"], "source": rule["source"],
                            "unit": rule["test"]["experiment"]})  # fmt: skip
-    # Two honesty checks: the first run of the lag models saw less history than the LSTM, and the net held out rows.
+    # Two honesty checks on the first round: the first run of the lag models saw less history than the LSTM, and the
+    # net held out rows.
     lagged = ["xgboost", "forest", "ridge"]
-    first = pd.concat([runs["series"][~runs["series"]["model"].isin(lagged)], read_export("series-first")])
+    old = first["series"]
+    unequal = pd.concat([old[~old["model"].isin(lagged)], read_export("series-first")])
     by_id = {r["id"]: r for r in rules["rules"]}
     net = {**by_id["no-nets-on-tables"], "test": {**by_id["no-nets-on-tables"]["test"], "b": ["mlp_full", "tuned"]}}
     checks = {
-        "lstm-series": stats.judge(by_id["lstm-series"], first, rules["margin"]),
+        "lstm-series": stats.judge(by_id["lstm-series"], unequal, rules["margin"]),
         "no-nets-on-tables": stats.judge(
-            net, pd.concat([runs["tabular"], read_export("check-tables")]), rules["margin"]
+            net, pd.concat([first["tabular"], read_export("check-tables")]), rules["margin"]
         ),
     }
     out = {
@@ -228,6 +294,7 @@ def build() -> dict:
         "tabular": tabular(runs["tabular"]),
         "errors": in_units(refits),
         "metrics": by_metric(rules, runs, refits),
+        "groups": by_group(rules, runs),
         "curve": curve(runs["curve"]),
         "synthetic": synthetic(runs["synthetic"]),
         "series": forecasting(runs["series"], runs["short"]),

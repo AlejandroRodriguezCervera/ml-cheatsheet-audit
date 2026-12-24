@@ -13,7 +13,7 @@ const svg = (tag, attrs = {}, ...kids) => {
   return n
 }
 const num = (v, d = 0) => v.toLocaleString('es-ES', { minimumFractionDigits: d, maximumFractionDigits: d })
-const signed = (v, d = 0) => (v > 0 ? '+' : v < 0 ? '−' : '') + num(Math.abs(v), d)
+const signed = (v, d = 0) => (Math.abs(v) < 0.5 / 10 ** d ? '' : v > 0 ? '+' : '−') + num(Math.abs(v), d)
 const COLOUR = { linear: '--s1', xgboost: '--s2', forest: '--s3', tabicl: '--s4', ridge: '--s1', arima: '--s1', prophet: '--s2', lstm: '--s3', chronos: '--s4' }
 const colour = (m) => `var(${COLOUR[m] ?? '--rest'})`
 const wide = () => innerWidth > 760
@@ -58,7 +58,7 @@ function strip(rule, labels) {
   g.append(svg('line', { x1: W / 2, x2: W / 2, y1: 24, y2: 100, stroke: 'var(--axis)', 'stroke-width': 1.5 }))
   g.append(svg('text', { x: 4, y: 14, class: 'k' }, '← ' + c.left), svg('text', { x: W - 4, y: 14, 'text-anchor': 'end', class: 'k' }, c.right + ' →'))
   // Dots pile up around the middle line; the pile shrinks when many problems land on the same spot.
-  const column = (v) => Math.round(x(v) / 9), piles = {}
+  const step = values.length > 60 ? 5 : 9, column = (v) => Math.round(x(v) / step), piles = {}
   for (const [, v] of values) piles[column(v)] = (piles[column(v)] ?? 0) + 1
   const pitch = Math.min(9, 72 / Math.max(...Object.values(piles))), rows = {}
   for (const [name, v] of values.sort((a, b) => a[1] - b[1])) {
@@ -66,7 +66,7 @@ function strip(rule, labels) {
     const y = mid + (k % 2 ? -1 : 1) * Math.ceil(k / 2) * pitch
     const label = labels.tasks[name] ?? labels.series[name] ?? `Mundo inventado n.º ${+name + 1}`
     const who = Math.abs(v) < 0.005 ? 'Empate' : `Mejor: ${v > 0 ? c.right : c.left}`
-    g.append(hint(svg('circle', { cx: px * 9, cy: y, r: Math.max(2, Math.min(5, pitch * 0.6)), fill: 'var(--bic)', 'fill-opacity': 0.62, stroke: '#fff', 'stroke-width': 1 }), `${label}\n${who}`))
+    g.append(hint(svg('circle', { cx: px * step, cy: y, r: Math.max(2, Math.min(5, pitch * 0.6)), fill: 'var(--bic)', 'fill-opacity': 0.62, stroke: '#fff', 'stroke-width': 1 }), `${label}\n${who}`))
   }
   g.append(svg('line', { x1: x(rule.low), x2: x(rule.high), y1: 106, y2: 106, stroke: 'var(--red)', 'stroke-width': 4, 'stroke-linecap': 'round' }))
   g.append(hint(svg('circle', { cx: x(rule.mean), cy: 106, r: 6.5, fill: 'var(--red)', stroke: '#fff', 'stroke-width': 2 }), 'Media de todos los problemas.\nLa raya es el margen de duda (95 %).'))
@@ -273,6 +273,20 @@ function series(d) {
   draw()
 }
 
+// ---------------------------------------------------------------- does it depend on the data?
+
+function groups(d) {
+  const box = head('groups'), C = COPY.groups
+  const cell = (v) => el('td', {}, v ? [el('span', { className: 'v ' + v.verdict, textContent: COPY.errors.verdict[v.verdict] }), el('small', { textContent: `${signed(v.mean, 2)} · ${v.n} casos` })] : '–')
+  for (const [title, columns, units] of C.tables) {
+    const rules = d.rules.filter((r) => units.includes(r.unit) && d.groups[r.id])
+    box.append(el('h3', { textContent: title, style: 'margin:36px 0 8px;font-size:22px' }), el('div', { className: 'scroll' }, el('table', { className: 't g' },
+      el('thead', {}, el('tr', {}, ['Regla', ...columns.map(([, t]) => t)].map((h) => el('th', { textContent: h, scope: 'col' })))),
+      el('tbody', {}, rules.map((r) => el('tr', {}, el('td', { textContent: r.regla }), columns.map(([g]) => cell(g === 'all' ? r : d.groups[r.id][g]))))))))
+  }
+  box.append(el('p', { className: 'src', textContent: C.foot, style: 'max-width:80ch' }))
+}
+
 // ---------------------------------------------------------------- errors in real units
 
 function errors(d) {
@@ -311,7 +325,7 @@ function liga(L) {
 const get = (u) => fetch(u).then((r) => (r.ok ? r.json() : Promise.reject(new Error(u))))
 get('data/results.json').then((d) => {
   exam(d)
-  models(d); lab(d); rowsChart(d); series(d); map(d); errors(d); beyond(d)
+  models(d); lab(d); rowsChart(d); series(d); map(d); groups(d); errors(d); beyond(d)
   $('#method').append(...COPY.method.map((t) => el('p', { textContent: t })))
 }).catch((e) => { $('#lead').textContent = 'No se han podido cargar los resultados. Prueba a recargar la página.'; console.error(e) })
 get('data/league.json').then(liga).catch(() => $('#liga').remove())
