@@ -1085,6 +1085,7 @@ ds,series,y
 2026-12-19,complaints,1162.0
 2026-12-20,complaints,1258.0
 2026-12-21,complaints,2179.0
+2026-12-22,complaints,2144.0
 2024-01-01,complaints_bins,53.0
 2024-01-02,complaints_bins,484.0
 2024-01-03,complaints_bins,454.0
@@ -2164,13 +2165,14 @@ ds,series,y
 2026-12-12,complaints_bins,137.0
 2026-12-13,complaints_bins,114.0
 2026-12-14,complaints_bins,587.0
-2026-12-15,complaints_bins,525.0
+2026-12-15,complaints_bins,526.0
 2026-12-16,complaints_bins,446.0
 2026-12-17,complaints_bins,426.0
 2026-12-18,complaints_bins,296.0
 2026-12-19,complaints_bins,109.0
-2026-12-20,complaints_bins,149.0
-2026-12-21,complaints_bins,463.0
+2026-12-20,complaints_bins,150.0
+2026-12-21,complaints_bins,469.0
+2026-12-22,complaints_bins,432.0
 2024-01-01,complaints_furniture,61.0
 2024-01-02,complaints_furniture,428.0
 2024-01-03,complaints_furniture,434.0
@@ -3252,11 +3254,12 @@ ds,series,y
 2026-12-14,complaints_furniture,769.0
 2026-12-15,complaints_furniture,608.0
 2026-12-16,complaints_furniture,582.0
-2026-12-17,complaints_furniture,516.0
-2026-12-18,complaints_furniture,479.0
+2026-12-17,complaints_furniture,515.0
+2026-12-18,complaints_furniture,480.0
 2026-12-19,complaints_furniture,305.0
 2026-12-20,complaints_furniture,356.0
 2026-12-21,complaints_furniture,577.0
+2026-12-22,complaints_furniture,535.0
 2025-10-10,parked_night,44.245
 2025-10-11,parked_night,43.199
 2025-10-12,parked_night,42.556
@@ -3696,6 +3699,7 @@ ds,series,y
 2026-12-20,parked_night,47.605
 2026-12-21,parked_night,40.34
 2026-12-22,parked_night,41.533
+2026-12-23,parked_night,42.611
 2025-10-09,parked_noon,76.47
 2025-10-10,parked_noon,68.985
 2025-10-11,parked_noon,61.089
@@ -4136,6 +4140,7 @@ ds,series,y
 2026-12-20,parked_noon,63.415
 2026-12-21,parked_noon,72.936
 2026-12-22,parked_noon,73.195
+2026-12-23,parked_noon,71.117
 2024-01-01,temperature,6.348
 2024-01-02,temperature,5.488
 2024-01-03,temperature,10.476
@@ -5223,6 +5228,7 @@ ds,series,y
 2026-12-20,temperature,7.541
 2026-12-21,temperature,6.448
 2026-12-22,temperature,9.145
+2026-12-23,temperature,7.564
 2024-01-01,wind_speed,0.629
 2024-01-02,wind_speed,0.471
 2024-01-03,wind_speed,1.082
@@ -6310,3 +6316,4 @@ ds,series,y
 2026-12-20,wind_speed,2.542
 2026-12-21,wind_speed,1.542
 2026-12-22,wind_speed,1.662
+2026-12-23,wind_speed,0.399
