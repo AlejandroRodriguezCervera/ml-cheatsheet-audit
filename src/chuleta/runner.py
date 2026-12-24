@@ -5,6 +5,7 @@ from __future__ import annotations
 import os
 import time
 from concurrent.futures import ProcessPoolExecutor, as_completed
+from multiprocessing import get_context
 
 import numpy as np
 from threadpoolctl import threadpool_limits
@@ -233,7 +234,9 @@ def run(
     finished = store.done(con, experiment)
     todo = [j for j in jobs if j not in finished and (not only or j[1] in only)]
     count, queue = 0, iter(todo)
-    with ProcessPoolExecutor(workers, initializer=_one_core, initargs=(threads,)) as pool:
+    # Nets of many shapes leave memory in pieces, so the second exam renews its workers every few jobs.
+    fresh = dict(mp_context=get_context("spawn"), max_tasks_per_child=5) if experiment in SECOND_EXAM else {}
+    with ProcessPoolExecutor(workers, initializer=_one_core, initargs=(threads,), **fresh) as pool:
         active = {}
         out_of_time = False
         while True:
