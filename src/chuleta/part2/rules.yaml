@@ -1,0 +1,79 @@
+# The ten rules of the second exam. This file was committed BEFORE any model was run on these datasets.
+#
+# Every rule is one paired comparison "a beats b" over datasets, judged by chuleta.stats with the same margin (2 %) and
+# the same 95 % bootstrap interval as the first exam. One vote per dataset: sizes and repeats are averaged first.
+#   images, texts: skill = (balanced accuracy - chance) / (best model - chance), inside each dataset and size
+#   big:           skill = (score - baseline) / (best model at any size - baseline); score is ROC AUC or R²
+#   speed:         log(seconds of b / seconds of a), so positive means a is faster
+margin: 0.02
+
+rules:
+  - id: cnn-images
+    rule: "For images, use a convolutional network"
+    regla: "Para imágenes, usa una red convolucional"
+    claim: "A small convolutional net trained from scratch beats XGBoost on the raw pixels, with up to 4,000 images"
+    test: {experiment: images, a: cnn, b: xgboost, sizes: [4000]}
+    source: {text: "LeCun, Bengio & Hinton 2015", url: "https://doi.org/10.1038/nature14539"}
+
+  - id: transfer-images
+    rule: "With few images, do not train from scratch; use a pretrained network"
+    regla: "Con pocas imágenes, no entrenes desde cero: usa una red ya entrenada"
+    claim: "A linear model on frozen ResNet-18 features beats the net trained from scratch, with 100 and 500 images"
+    test: {experiment: images, a: resnet18, b: cnn, sizes: [100, 500]}
+    source: {text: "Stanford CS231n", url: "https://cs231n.github.io/transfer-learning/"}
+
+  - id: augment-images
+    rule: "With few images, use data augmentation"
+    regla: "Con pocas imágenes, usa data augmentation"
+    claim: "The same net with random flips, shifts and rotations beats the net without them, with 100 and 500 images"
+    test: {experiment: images, a: cnn, b: cnn_plain, sizes: [100, 500]}
+    source: {text: "Shorten & Khoshgoftaar 2019", url: "https://link.springer.com/doi/10.1186/S40537-019-0197-0"}
+
+  - id: transformer-text
+    rule: "For text, fine-tune a transformer"
+    regla: "Para textos, afina un transformer"
+    claim: "A fine-tuned multilingual E5-small beats TF-IDF with logistic regression, with up to 2,000 texts"
+    test: {experiment: texts, a: finetuned, b: tfidf, sizes: [2000]}
+    source: {text: "Devlin et al. 2019", url: "https://aclanthology.org/N19-1423/"}
+
+  - id: bayes-text
+    rule: "With few texts, start with naive Bayes"
+    regla: "Con pocos textos, empieza por Naive Bayes"
+    claim: "Multinomial naive Bayes beats logistic regression on the same words, with 50 and 200 texts"
+    test: {experiment: texts, a: bayes, b: tfidf, sizes: [50, 200]}
+    source: {text: "Ng & Jordan 2001", url: "https://papers.nips.cc/paper/2001/hash/7b7a53e239400a13bd6be6c91c4f6c4e-Abstract.html"}
+
+  - id: frozen-text
+    rule: "With few examples, do not fine-tune; put a linear model on top of the pretrained network"
+    regla: "Con pocos textos, no afines el transformer: ponle encima un modelo lineal"
+    claim: "Logistic regression on frozen E5-small embeddings beats fine-tuning the same network, with 50 and 200 texts"
+    test: {experiment: texts, a: frozen, b: finetuned, sizes: [50, 200]}
+    source: {text: "Stanford CS231n", url: "https://cs231n.github.io/transfer-learning/"}
+
+  - id: nets-big
+    rule: "With millions of rows, neural networks win"
+    regla: "Con millones de filas, ganan las redes neuronales"
+    claim: "A neural net with a million training rows beats XGBoost with the same rows"
+    test: {experiment: big, a: [mlp, 1000000], b: [xgboost, 1000000]}
+    source: {text: "Ng, Machine Learning Yearning", url: "https://home-wordpress.deeplearning.ai/wp-content/uploads/2022/03/andrew-ng-machine-learning-yearning.pdf"}
+
+  - id: more-data
+    rule: "More data beats a better algorithm"
+    regla: "Más datos valen más que un algoritmo mejor"
+    claim: "A linear model with a million rows beats XGBoost with ten thousand"
+    test: {experiment: big, a: [sgd, 1000000], b: [xgboost, 10000]}
+    source: {text: "Banko & Brill 2001", url: "https://aclanthology.org/P01-1005/"}
+
+  - id: sgd-big
+    rule: "With more than 100,000 rows, use a linear model with SGD"
+    regla: "Con más de 100.000 filas, usa un modelo lineal con SGD"
+    claim: "The stop the scikit-learn map gives for large data beats XGBoost, with a million rows"
+    test: {experiment: big, a: [sgd, 1000000], b: [xgboost, 1000000]}
+    source: {text: "scikit-learn map", url: "https://scikit-learn.org/stable/machine_learning_map.html"}
+
+  - id: lightgbm-fast
+    rule: "With a lot of data, LightGBM is faster than XGBoost"
+    regla: "Con muchos datos, LightGBM es más rápido que XGBoost"
+    claim: "LightGBM needs less time for 300 trees of 255 leaves on a million rows, with four threads each"
+    test: {experiment: speed, a: lightgbm, b: xgboost, rows: 1000000}
+    source: {text: "Ke et al. 2017", url: "https://proceedings.neurips.cc/paper/2017/file/6449f44a102fde848669bdd9eb6b76fa-Paper.pdf"}

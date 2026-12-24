@@ -27,6 +27,7 @@ dependencies = [
 
 [project.optional-dependencies]
 foundation = ["chronos-forecasting>=3.0", "tabicl>=2.2", "tabpfn>=8", "torch>=2.6", "transformers>=5"]
+second-exam = ["pillow>=11", "torch>=2.6", "transformers>=5"]
 
 [dependency-groups]
 dev = ["pytest>=8", "ruff>=0.12"]

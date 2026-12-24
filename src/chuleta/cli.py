@@ -29,9 +29,18 @@ def data(download: bool = typer.Option(True, help="Fetch the raw open data first
 
 
 @app.command()
+def data2():
+    """Fetch the images, texts and big tables of the second exam (about 3.5 GB)."""
+    from .part2.common import download
+
+    download()
+
+
+@app.command()
 def run(
     experiment: str = typer.Argument(
-        help="tabular, curve, synthetic, series, short, check-tables, errors, or tabular-more, curve-more, series-more"
+        help="tabular, curve, synthetic, series, short, check-tables, errors, tabular-more, curve-more, series-more; "
+        "second exam: images, texts, big, speed"
     ),
     workers: int = typer.Option(4, help="Parallel jobs; each one uses a single core."),
     minutes: float = typer.Option(None, help="Stop starting new jobs after this long. Run again to continue."),

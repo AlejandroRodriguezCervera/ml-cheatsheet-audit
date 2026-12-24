@@ -30,13 +30,13 @@ SHORT_MODELS = ["naive", "arima", "ets", "theta", "prophet", "ridge", "forest", 
 SHORT_LENGTHS = [18, 24, 36, 60]
 
 
-def _one_core():
+def _one_core(threads: int = 1):
     for key in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMBA_NUM_THREADS"):
-        os.environ[key] = "1"
+        os.environ[key] = str(threads)
     os.environ.setdefault("TABPFN_DISABLE_TELEMETRY", "1")
     # The variables above only reach libraries that are not loaded yet; this limits the ones that are.
     global _limits
-    _limits = threadpool_limits(1)
+    _limits = threadpool_limits(threads)
 
 
 def _torch_one_core():
@@ -155,7 +155,19 @@ def more_series_job(job: str, model: str) -> list[dict]:
     return series_job(job, model, path=E.SERIES)
 
 
+SECOND_EXAM = ("images", "texts", "big", "speed")
+
+
 def plan(experiment: str) -> tuple[object, list[tuple[str, str]]]:
+    if experiment in SECOND_EXAM:
+        if experiment in ("big", "speed"):
+            from .part2 import big
+
+            return (big.job, big.plan()) if experiment == "big" else (big.speed_job, big.speed_plan())
+        from .part2 import images, texts
+
+        part = images if experiment == "images" else texts
+        return part.job, part.plan()
     names = sorted(n for n, s in T.SPECS.items() if s.stage == 1)
     if experiment == "tabular-more":
         return more_job, [(f"{t}#{r}", m) for r in range(E.REPEATS) for m in MODELS for t in E.TABLES]
@@ -212,18 +224,20 @@ def run(
     experiment: str, workers: int = 4, minutes: float | None = None, only: list[str] | None = None
 ) -> tuple[int, int]:
     """Runs pending jobs for at most ``minutes`` and returns (finished now, still pending)."""
-    _one_core()
+    threads = 4 if experiment in ("big", "speed") else 1  # a million rows need the whole machine: one job at a time
+    workers = 1 if threads > 1 else workers
+    _one_core(threads)
     start = time.monotonic()
     fn, jobs = plan(experiment)
     con = store.connect()
     finished = store.done(con, experiment)
     todo = [j for j in jobs if j not in finished and (not only or j[1] in only)]
     count, queue = 0, iter(todo)
-    with ProcessPoolExecutor(workers, initializer=_one_core) as pool:
+    with ProcessPoolExecutor(workers, initializer=_one_core, initargs=(threads,)) as pool:
         active = {}
         out_of_time = False
         while True:
-            while not out_of_time and len(active) < workers + 1 and (nxt := next(queue, None)):
+            while not out_of_time and len(active) < (workers + 1 if threads == 1 else 1) and (nxt := next(queue, None)):
                 active[pool.submit(_guard, fn, *nxt)] = nxt
             if not active:
                 break
