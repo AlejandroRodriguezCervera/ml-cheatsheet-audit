@@ -40,7 +40,7 @@ def data2():
 def run(
     experiment: str = typer.Argument(
         help="tabular, curve, synthetic, series, short, check-tables, errors, tabular-more, curve-more, series-more; "
-        "second exam: images, texts, big, speed"
+        "second exam: images, texts, big, speed, texts-check, big-check"
     ),
     workers: int = typer.Option(4, help="Parallel jobs; each one uses a single core."),
     minutes: float = typer.Option(None, help="Stop starting new jobs after this long. Run again to continue."),
@@ -55,10 +55,11 @@ def run(
 
 @app.command()
 def report():
-    """Judge the rules and write docs/data/results.json."""
+    """Judge the rules of both exams and write docs/data/results.json and docs/data/second.json."""
+    from .part2.report import build as second
     from .report import build
 
-    for rule in build()["rules"]:
+    for rule in build()["rules"] + second()["rules"]:
         typer.echo(
             f"{rule['verdict']:10s}{rule['mean']:+.3f} [{rule['low']:+.3f}, {rule['high']:+.3f}]  {rule['rule']}"
         )

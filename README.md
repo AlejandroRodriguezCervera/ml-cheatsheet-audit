@@ -3,14 +3,15 @@
 Every beginner gets the same cheat sheet: "XGBoost for tables, Random Forest if you have little data, ARIMA for
 short series…". This repository puts ten of those rules, plus two about foundation models, to the test on **125 real
 prediction problems** built from open data. Three hold up, one makes no difference, one is false and five cannot be shown
-to be true on this data.
+to be true on this data. A [second exam](#the-second-exam-images-texts-and-a-million-rows), with ten other rules on images, texts and
+tables with a million rows, gets a 4.
 
 **[See the corrected exam](https://alejandrorodriguezcervera.github.io/ml-cheatsheet-audit/)** (in Spanish) ·
 **[Watch the live model league](https://alejandrorodriguezcervera.github.io/ml-cheatsheet-audit/liga/)**
 
 ![The exam and its grade](docs/portada.png)
 
-## Results
+## Results of the first exam
 
 | | Rule | Verdict | Mean difference [95 % CI] | Wins | First round |
 |---|---|---|---|---|---|
@@ -80,7 +81,52 @@ The four Spanish tables, which are not a usual benchmark:
 Rule 6 is the weakest verdict: removing any one of 14 problems would turn it into *unproven*. No other verdict above changes
 when a single problem is left out, except rule 8 (2 problems).
 
-## Where the rules come from
+## The second exam: images, texts and a million rows
+
+**[See it corrected](https://alejandrorodriguezcervera.github.io/ml-cheatsheet-audit/segundo/)** (in Spanish). Ten other rules on 37 open datasets: 14 of images, 14 of
+texts (four in Spanish) and 9 tables with more than a million rows. Grade: **4 out of 10**. The first exam keeps its 3.
+
+| | Rule | Verdict | Mean difference [95 % CI] | Wins | With the planned runs | Source |
+|---|---|---|---|---|---|---|
+| 1 | For images, use a convolutional network | ✅ confirmed | +0.18 [+0.11, +0.25] | 14 of 14 | same runs | [LeCun, Bengio & Hinton 2015](https://doi.org/10.1038/nature14539) |
+| 2 | With few images, do not train from scratch; use a pretrained network | ❔ unproven | +0.03 [-0.07, +0.16] | 8 of 14 | same runs | [Stanford CS231n](https://cs231n.github.io/transfer-learning/) |
+| 3 | With few images, use data augmentation | ✅ confirmed | +0.20 [+0.14, +0.24] | 14 of 14 | same runs | [Shorten & Khoshgoftaar 2019](https://link.springer.com/doi/10.1186/S40537-019-0197-0) |
+| 4 | For text, fine-tune a transformer | ✅ confirmed | +0.21 [+0.09, +0.36] | 12 of 14 | confirmed | [Devlin et al. 2019](https://aclanthology.org/N19-1423/) |
+| 5 | With few texts, start with naive Bayes | ❔ unproven | +0.03 [-0.008, +0.06] | 7 of 14 | confirmed | [Ng & Jordan 2001](https://papers.nips.cc/paper/2001/hash/7b7a53e239400a13bd6be6c91c4f6c4e-Abstract.html) |
+| 6 | With few examples, do not fine-tune; put a linear model on top of the pretrained network | ❌ busted | -0.27 [-0.40, -0.14] | 3 of 14 | busted | [Stanford CS231n](https://cs231n.github.io/transfer-learning/) |
+| 7 | With millions of rows, neural networks win | ❔ unproven | -0.02 [-0.04, +0.004] | 2 of 9 | unproven | [Ng, Machine Learning Yearning](https://home-wordpress.deeplearning.ai/wp-content/uploads/2022/03/andrew-ng-machine-learning-yearning.pdf) |
+| 8 | More data beats a better algorithm | ❌ busted | -0.15 [-0.31, -0.03] | 2 of 9 | busted | [Banko & Brill 2001](https://aclanthology.org/P01-1005/) |
+| 9 | With more than 100,000 rows, use a linear model with SGD | ❌ busted | -0.28 [-0.43, -0.16] | 0 of 9 | busted | [scikit-learn map](https://scikit-learn.org/stable/machine_learning_map.html) |
+| 10 | With a lot of data, LightGBM is faster than XGBoost | ✅ confirmed | +1.15 [+1.01, +1.32] | 9 of 9 | same runs | [Ke et al. 2017](https://proceedings.neurips.cc/paper/2017/file/6449f44a102fde848669bdd9eb6b76fa-Paper.pdf) |
+
+Differences are in skill points as above, and in log seconds for rule 10 (LightGBM takes about a third of the time). The
+source of rule 6 is about images; the advice is usually repeated for text.
+
+- **Pretrained does not always win.** ResNet-18 helps with 100 images, ties with 500, and loses on six medical collections.
+  DINOv2, run only as a reference, does better: 95 points with 100 images against 81 for the net trained from scratch.
+- **Fine-tuning wins even with 50 texts.** It takes about 21 minutes on one core with 2,000 texts, against 20 seconds for
+  TF-IDF.
+- **A million rows do not make up for a weak model.** XGBoost goes from 86 to 99 points between 10,000 and a million rows, the
+  linear model from 64 to 71.
+
+[`PLAN2.md`](PLAN2.md) and [`part2/rules.yaml`](src/chuleta/part2/rules.yaml) were pushed before running any model and have
+not been edited. Three things differ from the plan:
+
+1. **Linear models on texts were run again.** Their regularisation grid was too narrow for normalised embeddings, and ties in
+   cross-validation went to the weakest model. The decision came before seeing the new result. With the planned runs naive
+   Bayes would be *confirmed* and the grade would be 5.
+2. **SGD on big tables was run again** with inputs clipped at five deviations and smaller steps, because outliers made it diverge. No
+   verdict changes.
+3. **One table was left out after the runs.** In "is this sighting a bird?" an empty column gives the answer away and every model
+   scores 100 %. With it, all verdicts are the same.
+
+Both sets of runs are in `results/tables` (`texts`, `texts-check`, `big`, `big-check`).
+
+Two verdicts hang on one dataset: without the Madrid contracts, rule 5 would be confirmed; without Higgs, rule 7 would be
+busted. There is no GPU, so nets are small and the one trained from scratch sees images of at most 64 pixels. The pretrained networks may
+have seen some of these public collections. The toxic comments are not judged with 50 texts, where no model beats chance.
+
+## Where the rules of the first exam come from
 
 I picked ten pieces of advice that guides and courses keep repeating. A source shows that the advice exists or has some
 support, not that it is true: that is what the exam checks.
@@ -160,8 +206,7 @@ CPU. The public tables are well known: the designers of any of these models may 
 Spanish ones are worth a separate look. With 50 or 100 rows of a table with 2 to 6 % of positives, some training samples have only one
 class and several models fail; those runs are left out. There are no new monthly series. TabICL v2, TabPFN v2, Chronos-3 mini and TimesFM 2.5 are used
 as they come, without fine-tuning. The extrapolation rule is judged on synthetic data only.
-There are no images or long texts, where neural nets usually do best
-([LeCun, Bengio and Hinton 2015](https://doi.org/10.1038/nature14539)).
+Images, texts and tables with a million rows are in the second exam.
 
 ## The league
 
@@ -175,14 +220,16 @@ about, so the git history is the proof. The preseason is a back-test and is labe
 ```bash
 uv venv && uv pip install -e ".[foundation]" --group dev
 chuleta run tabular        # also: curve, synthetic, series, short, check-tables, errors, *-more; resumable
-chuleta report             # verdicts + docs/data/results.json
+chuleta data2              # second exam: downloads about 3.5 GB; then run images, texts, big, speed, *-check
+chuleta report             # verdicts of both exams + docs/data/*.json
 chuleta league             # one matchday
 pytest
 ```
 
 The cleaned datasets are in `data/benchmark`, so nothing has to be downloaded; `chuleta data` rebuilds them from the
 original files; the 159 from Madrid are listed with their hashes in [`sources.json`](src/chuleta/sources.json). Raw results are Parquet files in
-`results/tables`. The full benchmark takes about twelve hours on four cores.
+`results/tables`. Each exam takes twelve to fourteen hours on four cores. The second exam's data
+is not in the repository; `data2` downloads it, except the arXiv metadata, which goes by hand in `data/raw/text/arxiv.gz`.
 
 | Path | What is inside |
 |---|---|
@@ -191,6 +238,7 @@ original files; the 159 from Madrid are listed with their hashes in [`sources.js
 | `src/chuleta/expansion.py`, `arena.json` | the second round: random draw, sources and licences |
 | `src/chuleta/tabular.py`, `forecast.py`, `synth.py` | the models and the synthetic worlds |
 | `src/chuleta/stats.py`, `report.py` | from raw runs to verdicts |
+| `src/chuleta/part2/` | the second exam: rules, data sources, models and judging |
 | `src/chuleta/league.py` | the live league |
 | `docs/` | the website, plain HTML, CSS and JavaScript |
 
@@ -206,6 +254,8 @@ covers the two derived tables here; hourly trip counts from the public files of 
 Bikeshare, under their data licence agreements; 26 tables from
 [BeyondArena](https://huggingface.co/datasets/TabArena/BeyondArena), each with its own open licence and original link in
 [`arena.json`](src/chuleta/arena.json).
+
+Second exam: every source and licence is in [`part2/data.yaml`](src/chuleta/part2/data.yaml).
 
 The data has been
 filtered and aggregated; free text that could identify people was reduced to a category. The code is MIT. Built with
