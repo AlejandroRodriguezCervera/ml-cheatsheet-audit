@@ -71,18 +71,26 @@ def section(name: str, runs: pd.DataFrame) -> dict:
     }
 
 
+def corrected(texts: pd.DataFrame, check: pd.DataFrame) -> pd.DataFrame:
+    """The planned search left the linear models on texts at a disadvantage; ``texts.check_job`` says how. The second
+    run of those models replaces the first, and the verdicts of the first are published next to them."""
+    return pd.concat([texts[~texts["model"].isin(check["model"].unique())], check], ignore_index=True)
+
+
 def build(read=store.read_export, out: Path = OUT) -> dict:
     book = J.load_rules()
     runs = {name: read(name) for name in SECTIONS}
-    verdicts = [
-        {
-            **{k: r[k] for k in ("id", "rule", "regla", "source")},
-            "group": "rules",
-            "unit": r["test"]["experiment"],
-            **{k: v for k, v in J.judge(r, runs[r["test"]["experiment"]], book["margin"]).items() if k != "id"},
-        }
-        for r in book["rules"]
-    ]
+    planned = runs["texts"]
+    runs["texts"] = corrected(planned, read("texts-check"))
+    verdicts = []
+    for r in book["rules"]:
+        unit = r["test"]["experiment"]
+        entry = {**{k: r[k] for k in ("rule", "regla", "source")}, "group": "rules", "unit": unit}
+        entry |= J.judge(r, runs[unit], book["margin"])
+        if unit == "texts":
+            first = J.judge(r, planned, book["margin"])
+            entry["planned"] = {k: first[k] for k in ("verdict", "mean", "low", "high", "wins")}
+        verdicts.append(entry)
     result = {
         "rules": verdicts,
         **{name: section(name, runs[name]) for name in SECTIONS},
