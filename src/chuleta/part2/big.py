@@ -150,7 +150,9 @@ def encode(train: pd.DataFrame, y: np.ndarray, new: pd.DataFrame, kind: str, see
                 a, b = (np.hstack([v, np.isnan(v)]) for v in (a, b))
             a, b = np.nan_to_num(a, nan=middle), np.nan_to_num(b, nan=middle)
         else:
-            a, b = train[c].astype(str).to_numpy(object), new[c].astype(str).to_numpy(object)
+            a, b = (
+                v[c].astype(object).where(v[c].notna(), "missing").astype(str).to_numpy(object) for v in (train, new)
+            )
             names = np.unique(a)
             if len(names) <= ONE_HOT:
                 a, b = (np.stack([v == n for n in names], 1) for v in (a, b))

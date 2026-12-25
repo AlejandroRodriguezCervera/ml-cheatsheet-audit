@@ -126,3 +126,12 @@ def test_every_dataset_has_its_source():
     for part, module in (("images", images), ("texts", texts), ("big", big)):
         assert set(found[part]) == set(module.TASKS)
         assert all({"what", "from", "licence", "files"} == set(v) for v in found[part].values())
+
+
+def test_a_missing_category_is_one_more_category():
+    pytest.importorskip("torch")
+    from chuleta.part2 import big
+
+    train = pd.DataFrame({"few": ["a", None, "b"] * 50, "many": [None, *map(str, range(49))] * 3})
+    X, _ = big.encode(train, np.arange(150.0), train.head(2), "reg", 0)
+    assert X.shape[1] == 4 and np.isfinite(X).all()
