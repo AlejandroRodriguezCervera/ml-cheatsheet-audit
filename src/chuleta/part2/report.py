@@ -1,4 +1,4 @@
-"""Judges the second exam and writes docs/data/second.json."""
+"""Judges the rules on images, texts and big tables and writes docs/data/second.json."""
 
 from __future__ import annotations
 

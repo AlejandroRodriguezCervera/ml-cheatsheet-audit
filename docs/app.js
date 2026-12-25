@@ -1,7 +1,7 @@
 import { COPY } from './copy.js'
-import { $, chips, el, exam, head, hint, num, ranges, signed, svg, use, wide } from './lib.js'
+import { $, chips, el, exam, head, hint, num, ranges, signed, svg, wide } from './lib.js'
+import { part, speed } from './large.js'
 
-use(COPY)
 const COLOUR = { linear: '--s1', xgboost: '--s2', forest: '--s3', tabicl: '--s4', ridge: '--s1', arima: '--s1', prophet: '--s2', lstm: '--s3', chronos: '--s4' }
 const colour = (m) => `var(${COLOUR[m] ?? '--rest'})`
 
@@ -188,9 +188,13 @@ function liga(L) {
 }
 
 const get = (u) => fetch(u).then((r) => (r.ok ? r.json() : Promise.reject(new Error(u))))
-get('data/results.json').then((d) => {
-  exam(d)
-  models(d); lab(d); rowsChart(d); series(d); map(d); groups(d); errors(d); beyond(d)
+Promise.all([get('data/results.json'), get('data/second.json')]).then(([d, more]) => {
+  const bonus = d.rules.filter((r) => r.group === 'bonus'), tasks = { ...d.labels.tasks, ...more.labels.tasks }
+  exam({ rules: [...d.rules.filter((r) => r.group === 'rules'), ...more.rules, ...bonus], labels: { ...d.labels, tasks } })
+  models(d); lab(d); rowsChart(d); series(d)
+  for (const id of ['images', 'texts', 'big']) part(more, id)
+  speed(more)
+  map(d); groups(d); errors(d); beyond(d)
   $('#method').append(...COPY.method.map((t) => el('p', { textContent: t })))
 }).catch((e) => { $('#lead').textContent = 'No se han podido cargar los resultados. Prueba a recargar la página.'; console.error(e) })
 get('data/league.json').then(liga).catch(() => $('#liga').remove())

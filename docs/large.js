@@ -1,7 +1,7 @@
+/** Sections about images, texts, big tables and speed. */
 import { COPY } from './copy.js'
-import { $, el, exam, head, hint, num, svg, use, wide } from '../lib.js'
+import { el, head, hint, num, svg, wide } from './lib.js'
 
-use(COPY)
 const COLOUR = {
   images: { resnet18: '--s1', xgboost: '--s2', cnn: '--s3', dinov2: '--s4' },
   texts: { tfidf: '--s1', frozen: '--s2', bayes: '--s3', finetuned: '--s4' },
@@ -51,12 +51,12 @@ function table(d, id) {
   return el('div', { className: 'scroll' }, el('table', { className: 't' }, el('thead', {}, el('tr', {}, [COPY.first[id], ...order.map((m) => names[m])].map((h) => el('th', { textContent: h, scope: 'col' })))), el('tbody', {}, body)))
 }
 
-function part(d, id) {
+export function part(d, id) {
   head(id).append(...lines(d, id), el('p', { className: 'src', textContent: COPY.scale[id], style: 'max-width:80ch;margin:28px 0 8px' }), table(d, id))
 }
 
 /** Seconds of both libraries on every table, joined by a line. */
-function speed(d) {
+export function speed(d) {
   const S = Object.entries(d.speed.seconds).sort((a, b) => b[1].xgboost / b[1].lightgbm - a[1].xgboost / a[1].lightgbm)
   const top = Math.max(...S.flatMap(([, v]) => [v.xgboost, v.lightgbm])), step = [1, 2, 5, 10, 20, 50].find((q) => top / q <= 6) ?? 100
   const W = wide() ? 1000 : 420, L = wide() ? 370 : 8, R = 20, h = wide() ? 38 : 56, H = S.length * h + 40, x = (v) => L + (v / (Math.ceil(top / step) * step)) * (W - L - R)
@@ -72,13 +72,3 @@ function speed(d) {
   })
   head('speed').append(el('div', { className: 'lg' }, el('span', {}, el('i', { style: 'background:var(--s4)' }), 'LightGBM'), el('span', {}, el('i', { style: 'background:var(--s2)' }), 'XGBoost')), g)
 }
-
-fetch('../data/second.json').then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status)))).then((d) => {
-  exam(d)
-  for (const id of ['images', 'texts', 'big']) part(d, id)
-  speed(d)
-  $('#method').append(...COPY.method.map((t) => el('p', { textContent: t })))
-  const seen = {}
-  for (const s of Object.values(d.labels.sources)) seen[s.from] = s.licence
-  $('#credits').textContent = `Origen y licencia de los datos: ${Object.entries(seen).map(([k, v]) => `${k} (${v})`).join(', ')}.`
-}).catch((e) => { $('#lead').textContent = 'No se han podido cargar los resultados. Prueba a recargar la página.'; console.error(e) })

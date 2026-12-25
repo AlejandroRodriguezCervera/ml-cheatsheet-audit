@@ -1,6 +1,5 @@
-/** Pieces shared by the two exams. `use(copy)` says whose words to write. */
-let COPY
-export const use = (copy) => { COPY = copy }
+/** Pieces shared by the sections of the page. */
+import { COPY } from './copy.js'
 
 export const $ = (s) => document.querySelector(s)
 export const el = (tag, props = {}, ...kids) => {
@@ -91,13 +90,16 @@ export function question(rule, i, labels) {
 export function exam(d) {
   const rules = d.rules.filter((r) => r.group === 'rules'), good = rules.filter((r) => r.verdict === 'confirmed').length
   $('#lead').textContent = COPY.lead
-  $('#exam').append(...rules.map((r, i) => question(r, i, d.labels)))
-  $('#extra')?.append(...d.rules.filter((r) => r.group === 'bonus').map((r) => question(r, null, d.labels)))
+  $('#exam').append(...rules.flatMap((r, i) => {
+    const theme = COPY.themes[r.id]
+    return [theme ? el('li', { className: 'theme' }, el('h2', { className: 'hand', textContent: theme })) : null, question(r, i, d.labels)].filter(Boolean)
+  }))
+  $('#extra').append(...d.rules.filter((r) => r.group === 'bonus').map((r) => question(r, null, d.labels)))
   $('#key').textContent = COPY.key
-  const g = $('#grade')
-  g.setAttribute('aria-label', `Nota: ${good} sobre 10`)
+  const g = $('#grade'), points = (10 * good) / rules.length, grade = num(points, points % 1 ? 1 : 0)
+  g.setAttribute('aria-label', `Nota: ${grade} sobre 10`)
   g.append(svg('svg', { viewBox: '0 0 270 220' }, svg('path', { pathLength: 1, d: 'M150 18 C60 10 14 70 24 124 C36 190 130 212 198 184 C262 156 262 74 206 38 C170 16 110 18 78 38' }),
-    svg('text', { x: 118, y: 150, 'text-anchor': 'middle', 'font-size': 120, style: `font-size:${good > 9 ? 100 : 130}px` }, String(good)), svg('text', { x: 158, y: 152, style: 'font-size:44px' }, '/10')))
+    svg('text', { x: grade.length > 1 ? 104 : 118, y: 150, 'text-anchor': 'middle', style: `font-size:${grade.length > 1 ? 92 : 130}px` }, grade), svg('text', { x: grade.length > 1 ? 176 : 158, y: 152, style: `font-size:${grade.length > 1 ? 34 : 44}px` }, '/10')))
   const seen = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('on'); seen.unobserve(e.target) } }), { threshold: 0.35 })
   document.querySelectorAll('.q, #grade').forEach((n) => seen.observe(n))
 }
