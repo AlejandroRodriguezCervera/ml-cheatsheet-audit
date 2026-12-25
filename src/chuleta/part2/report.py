@@ -14,6 +14,9 @@ from . import judge as J
 from .common import sources
 
 OUT = ROOT / "docs" / "data" / "second.json"
+# Left out after the runs, because every model got 100 %. The six GBIF files come from a few collections each, and an
+# empty "uncertainty" already gives the bird one away, so this table cannot tell models apart.
+BROKEN = ["bird_or_not"]
 SECTIONS = ("images", "texts", "big", "speed")
 
 
@@ -82,6 +85,8 @@ def build(read=store.read_export, out: Path = OUT) -> dict:
     runs = {name: read(name) for name in SECTIONS}
     planned = {name: runs[name] for name in ("texts", "big")}
     runs |= {name: corrected(first, read(f"{name}-check")) for name, first in planned.items()}
+    everything = runs["big"]
+    runs |= {name: runs[name][~runs[name]["job"].str.split("#").str[0].isin(BROKEN)] for name in ("big", "speed")}
     verdicts = []
     for r in book["rules"]:
         unit = r["test"]["experiment"]
@@ -89,6 +94,9 @@ def build(read=store.read_export, out: Path = OUT) -> dict:
         entry |= J.judge(r, runs[unit], book["margin"])
         if unit in planned:
             first = J.judge(r, planned[unit], book["margin"])
+            if unit == "big":
+                broken = J.judge(r, everything, book["margin"])
+                entry["with_broken"] = {k: broken[k] for k in ("verdict", "mean", "low", "high", "wins", "n")}
             entry["planned"] = {k: first[k] for k in ("verdict", "mean", "low", "high", "wins")}
         verdicts.append(entry)
     result = {
