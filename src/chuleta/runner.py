@@ -156,13 +156,16 @@ def more_series_job(job: str, model: str) -> list[dict]:
     return series_job(job, model, path=E.SERIES)
 
 
-SECOND_EXAM = ("images", "texts", "big", "speed", "texts-check")
+SECOND_EXAM = ("images", "texts", "big", "speed", "texts-check", "big-check")
 
 
 def plan(experiment: str) -> tuple[object, list[tuple[str, str]]]:
     if experiment in SECOND_EXAM:
-        if experiment in ("big", "speed"):
+        if experiment in ("big", "speed", "big-check"):
             from .part2 import big
+
+            if experiment == "big-check":
+                return big.check_job, big.check_plan()
 
             return (big.job, big.plan()) if experiment == "big" else (big.speed_job, big.speed_plan())
         from .part2 import images, texts
@@ -227,7 +230,8 @@ def run(
     experiment: str, workers: int = 4, minutes: float | None = None, only: list[str] | None = None
 ) -> tuple[int, int]:
     """Runs pending jobs for at most ``minutes`` and returns (finished now, still pending)."""
-    threads = 4 if experiment in ("big", "speed") else 1  # a million rows need the whole machine: one job at a time
+    # A million rows need the whole machine: one job at a time.
+    threads = 4 if experiment in ("big", "speed", "big-check") else 1
     workers = 1 if threads > 1 else workers
     _one_core(threads)
     start = time.monotonic()

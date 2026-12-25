@@ -182,6 +182,16 @@ def _sgd(kind, X, y, V, v, seed):
         yield (lambda Z, m=model: m.decision_function(Z) if kind == "clf" else m.predict(Z))
 
 
+def _sgd_tame(kind, X, y, V, v, seed):
+    """Same three settings, with values cut at five deviations and small steps that shrink when they stop helping."""
+    for alpha in (1e-6, 1e-5, 1e-4):
+        shared = dict(alpha=alpha, average=True, random_state=seed, max_iter=max(5, 10**6 // len(X)))
+        shared |= dict(learning_rate="adaptive", eta0=0.001, tol=1e-4, n_iter_no_change=2)
+        model = SGDClassifier(loss="log_loss", **shared) if kind == "clf" else SGDRegressor(**shared)
+        model.fit(X.clip(-5, 5), y)
+        yield (lambda Z, m=model: (m.decision_function if kind == "clf" else m.predict)(Z.clip(-5, 5)))
+
+
 def _mlp(kind, X, y, V, v, seed):
     x, t = torch.from_numpy(X), torch.from_numpy(y.astype(np.float32))
     size = 1024 if len(x) > 50_000 else 128
@@ -245,7 +255,7 @@ def _lightgbm(kind, X, y, V, v, seed):
         yield (lambda Z, m=model: m.predict_proba(Z)[:, 1] if kind == "clf" else m.predict(Z))
 
 
-FAMILIES = {"sgd": _sgd, "mlp": _mlp, "xgboost": _xgboost, "lightgbm": _lightgbm}
+FAMILIES = {"sgd": _sgd, "sgd_tame": _sgd_tame, "mlp": _mlp, "xgboost": _xgboost, "lightgbm": _lightgbm}
 
 
 def job(name: str, model: str) -> list[dict]:
@@ -256,7 +266,7 @@ def job(name: str, model: str) -> list[dict]:
     train, y = train.iloc[: int(size)], y[: int(size)]
     start = time.perf_counter()
     X, Z = encode(train, y, new, kind, int(seed))
-    if model in ("sgd", "mlp"):  # trees do not care about the scale; these two do
+    if model in ("sgd", "sgd_tame", "mlp"):  # trees do not care about the scale; these two do
         bell = QuantileTransformer(output_distribution="normal", subsample=100_000, random_state=0)
         tidy = bell if model == "mlp" else StandardScaler()
         X, Z = tidy.fit_transform(X).astype(np.float32), tidy.transform(Z).astype(np.float32)
@@ -274,6 +284,16 @@ def job(name: str, model: str) -> list[dict]:
         "seconds": time.perf_counter() - start,
     }
     return [dict(job=name, model=model, variant="default", info=info, metrics=result)]
+
+
+def check_job(name: str, model: str) -> list[dict]:
+    """As planned, SGD took steps too long for tables with a few absurd values and its error blew up in some of them.
+    This repeats it with the usual precautions; it is the version that a careful person would have run."""
+    return [{**row, "model": "sgd"} for row in job(name, "sgd_tame")]
+
+
+def check_plan() -> list[tuple[str, str]]:
+    return [(j, m) for j, m in plan() if m == "sgd"]
 
 
 def speed_job(name: str, model: str) -> list[dict]:
