@@ -233,6 +233,17 @@ On 29 December it moved to this format, and the preseason and the first six matc
 fact. Each model only saw data from before each matchday, but those files say `simulated` and the website marks them in red. From
 matchday 7 (30 December) on, answers are issued live. The live forecasts of the first format are kept in `data/league/first-format`.
 
+### Send your model
+
+Next season is open. [Ask for a model](https://github.com/AlejandroRodriguezCervera/ml-cheatsheet-audit/issues/new?template=pedir-modelo.yml)
+you would like to see, or [send your own](https://github.com/AlejandroRodriguezCervera/ml-cheatsheet-audit/issues/new?template=enviar-modelo.yml).
+It is one Python file with a function `forecast(history, day)`; [`examples/my_model.py`](examples/my_model.py) is a working one to
+start from. `chuleta tryout examples/my_model.py` plays it against the thirteen teams on the last known days. Only `uv pip install -e .` is
+needed for that.
+
+It has to run on a CPU in about two minutes a day, use only the data it is given (and public holidays) and have an open licence. The
+code is read before it joins; nothing that arrives in an issue is run automatically. Vote for candidates with a 👍 on their issue.
+
 ## Run it
 
 ```bash
@@ -241,6 +252,7 @@ chuleta run tabular        # also: curve, synthetic, series, short, check-tables
 chuleta data2              # about 3.5 GB; then run images, texts, big, speed, *-check
 chuleta report             # verdicts + docs/data/*.json
 chuleta league             # one matchday
+chuleta tryout my_model.py # your model against the league on past days
 pytest
 ```
 

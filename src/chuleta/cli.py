@@ -66,6 +66,25 @@ def report():
 
 
 @app.command()
+def tryout(
+    file: str = typer.Argument(help="Python file with a function forecast(history, day)."),
+    days: int = typer.Option(7, help="How many past days to play."),
+):
+    """Try your own model against the league on past days, before sending it."""
+    import runpy
+
+    from .league import STADIUMS, tryout
+
+    errors, record = tryout(runpy.run_path(file)["forecast"], days)
+    ranks = errors.rank(axis=1)["yours"]
+    for k in errors.index:
+        typer.echo(
+            f"{STADIUMS[k].label:24s}error {errors.loc[k, 'yours']:7.3f}   place {ranks[k]:.0f} of {errors.shape[1]}"
+        )
+    typer.echo("Against all the teams: " + ", ".join(f"{n} {what}" for what, n in record.items()))
+
+
+@app.command()
 def league():
     """Daily job of the live league: refresh data, issue tomorrow's forecasts, rebuild the table."""
     from .league import play

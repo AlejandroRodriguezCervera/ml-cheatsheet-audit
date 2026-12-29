@@ -243,19 +243,70 @@ def _table_team(team: str, stadium: str, known: pd.DataFrame, target: pd.Timesta
     return M.table_answers(team, kind, X[use], y, asked).droplevel(0)
 
 
+def _open_series(known: pd.DataFrame, target: pd.Timestamp) -> dict[str, pd.Series]:
+    """Up to three years of each quantity, without gaps. Those with no recent figures are left out."""
+    out = {}
+    for c in PLACES:
+        y = known[c].dropna()
+        if len(y) and (target - y.index[-1]).days <= 5:
+            out[c] = y.asfreq("D").interpolate().iloc[-1095:]
+    return out
+
+
+def _from_intervals(f: pd.DataFrame, stadiums: list[str], known: pd.DataFrame, target: pd.Timestamp) -> dict:
+    """Turns a forecast of every quantity (value, low, high) into the answer to each question."""
+    from .league_models import probability
+
+    out = {}
+    for k in stadiums:
+        here = f.loc[[p for p in STADIUMS[k].places if p in f.index]]
+        if STADIUMS[k].kind != "yesno":
+            out[k] = here["value"]
+        elif k == "rain":  # rainfall is far from a bell curve; its logarithm is closer
+            out[k] = probability(np.log1p(here.clip(lower=0)), np.log1p(_threshold(k, known, target)))
+        else:
+            out[k] = probability(here, _threshold(k, known, target))
+    return out
+
+
+def tryout(forecast, days: int = 7) -> tuple[pd.DataFrame, dict[str, int]]:
+    """How a new model would have done against the thirteen teams on the last days with a known outcome.
+
+    ``forecast(history, day)`` gets a table with one column per quantity and ends two days before ``day``. It returns
+    a table with the same names as rows and the columns value, low and high (an 80 % interval).
+    """
+    history, misses, record = read_history(), [], dict(won=0, drawn=0, lost=0)
+    for target, day in reversed(read_days().items()):
+        truth = outcomes(history, target)
+        theirs = errors_of(day, truth)
+        if len(theirs) < OPEN:
+            continue
+        known = history.loc[: target - pd.Timedelta(days=2)]
+        f = forecast(pd.DataFrame(_open_series(known, target)), target)
+        mine = {}
+        for k, said in _from_intervals(f, list(theirs.index), known, target).items():
+            block = pd.DataFrame({"stadium": k, "place": said.index} | {t: said.to_numpy() for t in TEAMS})
+            if STADIUMS[k].kind == "yesno":
+                block[list(TEAMS)] = block[list(TEAMS)].clip(*LIMITS)
+            if len(e := errors_of(block, truth)):
+                mine[k] = e.loc[k].iloc[0]
+        both = theirs.assign(yours=pd.Series(mine).reindex(theirs.index))
+        for rival in TEAMS:
+            h, a = map(len, goals(both, "yours", rival))
+            record["won" if h > a else "lost" if h < a else "drawn"] += 1
+        misses.append(both)
+        if len(misses) == days:
+            break
+    return pd.concat(misses).groupby(level=0, sort=False).mean(), record
+
+
 def predict(history: pd.DataFrame, target: date, known_until: date) -> pd.DataFrame:
     """Every team in every stadium for one target day, using only values up to ``known_until``."""
     from . import league_models as M
 
     target = pd.Timestamp(target)
     known = history.loc[: pd.Timestamp(known_until)]
-    series_, closed = {}, []
-    for c in PLACES:
-        y = known[c].dropna()
-        if y.empty or (target - y.index[-1]).days > 5:
-            closed.append(c)
-        else:
-            series_[c] = y.asfreq("D").interpolate().iloc[-1095:]
+    series_ = _open_series(known, target)
     stadiums = [k for k, s in STADIUMS.items() if any(p in series_ for p in s.places)]
     if shut := [k for k in STADIUMS if k not in stadiums]:
         print(f"warning: stadiums closed for lack of data: {', '.join(shut)}")
@@ -266,14 +317,7 @@ def predict(history: pd.DataFrame, target: date, known_until: date) -> pd.DataFr
         except Exception as error:  # a team that does not show up concedes
             print(f"warning: {team} failed: {error!r}")
             continue
-        for k in stadiums:
-            here = f.loc[[p for p in STADIUMS[k].places if p in f.index]]
-            if STADIUMS[k].kind != "yesno":
-                answers[k, team] = here["value"]
-            elif k == "rain":  # rainfall is far from a bell curve; its logarithm is closer
-                answers[k, team] = M.probability(np.log1p(here.clip(lower=0)), np.log1p(_threshold(k, known, target)))
-            else:
-                answers[k, team] = M.probability(here, _threshold(k, known, target))
+        answers |= {(k, team): said for k, said in _from_intervals(f, stadiums, known, target).items()}
     for team in M.TABLE_TEAMS:
         for k in stadiums:
             try:

@@ -1,0 +1,20 @@
+name: Pedir un modelo para la liga
+description: ¿Qué modelo quieres ver la próxima temporada? (Ask for a model)
+title: "Fichaje: "
+labels: [fichaje]
+body:
+  - type: input
+    id: modelo
+    attributes:
+      label: ¿Qué modelo?
+      placeholder: CatBoost, N-HiTS, una regla tuya…
+    validations:
+      required: true
+  - type: textarea
+    id: motivo
+    attributes:
+      label: ¿Por qué crees que ganaría?
+  - type: input
+    id: enlace
+    attributes:
+      label: Enlace al modelo o al artículo, si lo tienes

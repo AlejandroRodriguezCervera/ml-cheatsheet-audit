@@ -134,7 +134,29 @@ const rules = () => {
     el('p', { textContent: 'Datos: Ayuntamiento de Madrid y EMT.' })]
 }
 
-const PAGES = { 201: standings, 202: results, 203: tomorrow, 205: rules }
+const REPO = 'AlejandroRodriguezCervera/ml-cheatsheet-audit', ISSUE = `https://github.com/${REPO}/issues/new?template=`
+let wanted
+/** Candidates are the issues that have been given the label by hand, so nothing reaches this page unread. */
+function signings() {
+  const s = data.seasons.at(-1), first = new Date(s.days[0].date + 'T12:00')
+  first.setDate(first.getDate() + data.matchdays - (s.days[0].day - 1))
+  const list = el('div'), link = (page, text, note) => el('p', {}, el('a', { className: 'key', href: ISSUE + page, textContent: text }), el('br'), note)
+  const fill = () => list.replaceChildren(...(wanted.length ? wanted.map((q) => el('a', { className: 'cand', href: q.html_url },
+    el('span', { textContent: q.title.replace(/^(Fichaje|Mi modelo):\s*/i, '') }), el('span', { textContent: `${q.reactions?.['+1'] ?? 0} votos` })))
+    : [el('p', { textContent: 'Aún no hay ninguno. El primero puede ser el tuyo.' })]))
+  if (wanted) fill()
+  else fetch(`https://api.github.com/repos/${REPO}/issues?labels=candidato&state=open&per_page=50`).then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+    .then((q) => { wanted = q.sort((a, b) => b.reactions['+1'] - a.reactions['+1']).slice(0, 10); fill() })
+    .catch(() => list.replaceChildren(el('p', {}, el('a', { href: `https://github.com/${REPO}/issues?q=label%3Acandidato`, textContent: 'Ver los candidatos en GitHub' }))))
+  return [el('h1', { textContent: 'FICHAJES' }),
+    el('p', { className: 'y', textContent: `¿Quién falta en la liga? La temporada ${s.number + 1} empieza el ${day(first.toLocaleDateString('sv'))}.` }),
+    link('pedir-modelo.yml', 'Pide un modelo', 'Di cuál quieres ver y por qué ganaría.'),
+    link('enviar-modelo.yml', 'Envía el tuyo', 'Un archivo de Python. Hay un ejemplo y puedes probarlo antes contra la liga.'),
+    el('h2', { textContent: 'Candidatos' }), list,
+    el('p', { className: 'g', textContent: 'Para votar, entra en uno y dale al pulgar arriba. Hace falta una cuenta de GitHub.' })]
+}
+
+const PAGES = { 201: standings, 202: results, 203: tomorrow, 204: signings, 205: rules }
 function show() {
   const n = PAGES[location.hash.slice(1)] ? location.hash.slice(1) : '201'
   $('#num').textContent = 'P' + n

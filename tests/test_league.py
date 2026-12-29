@@ -97,3 +97,22 @@ def test_simulated_days_never_replace_live_ones(tmp_path, monkeypatch):
     (tmp_path / "2026-12-31.csv").write_text("live")
     league.simulate(date(2026, 12, 31))
     assert (tmp_path / "2026-12-31.csv").read_text() == "live"
+
+
+def test_tryout_only_shows_the_past(monkeypatch, tmp_path, history):
+    day = pd.Timestamp("2026-12-18")
+    monkeypatch.setattr(league, "read_history", lambda: history)
+    said = [
+        {"stadium": k, "place": p, "phase": "live"} | dict.fromkeys(league.TEAMS, 0.5)
+        for k, s in league.STADIUMS.items()
+        for p in s.places
+    ]
+    monkeypatch.setattr(league, "read_days", lambda: {day: pd.DataFrame(said)})
+
+    def forecast(past, target):
+        assert past.index[-1] == target - pd.Timedelta(days=2)
+        real = history.loc[target, past.columns]
+        return pd.DataFrame({"value": real, "low": real - 0.1, "high": real + 0.1})
+
+    errors, record = league.tryout(forecast, 1)
+    assert errors["yours"].max() < 0.01 and record == dict(won=len(league.TEAMS), drawn=0, lost=0)

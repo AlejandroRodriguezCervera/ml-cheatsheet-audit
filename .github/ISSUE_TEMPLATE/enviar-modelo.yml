@@ -1,0 +1,46 @@
+name: Enviar mi modelo a la liga
+description: Un archivo de Python con tu modelo (Send your own model)
+title: "Mi modelo: "
+labels: [fichaje, con-codigo]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Parte de [`examples/my_model.py`](https://github.com/AlejandroRodriguezCervera/ml-cheatsheet-audit/blob/main/examples/my_model.py) y pruébalo contra los trece equipos con `chuleta tryout my_model.py`.
+        Leo el código antes de que juegue. Nada de lo que llega aquí se ejecuta solo.
+  - type: input
+    id: equipo
+    attributes:
+      label: Nombre del equipo
+      description: Hasta 14 letras, para que quepa en la tabla.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: ¿Cómo funciona?
+    validations:
+      required: true
+  - type: textarea
+    id: codigo
+    attributes:
+      label: Código, o enlace a tu repositorio
+      render: python
+    validations:
+      required: true
+  - type: textarea
+    id: prueba
+    attributes:
+      label: Lo que imprime `chuleta tryout`
+      render: text
+  - type: checkboxes
+    id: reglas
+    attributes:
+      label: Reglas
+      options:
+        - label: Tarda unos dos minutos al día como mucho, sin tarjeta gráfica.
+          required: true
+        - label: Solo usa los datos que recibe y los festivos.
+          required: true
+        - label: Es mío o tiene una licencia abierta, y se puede publicar en este repositorio.
+          required: true
