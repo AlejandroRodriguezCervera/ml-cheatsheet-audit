@@ -2,9 +2,10 @@
 
 * A stadium is one question. Three ask for a number, two for a whole table (every car park, every district) and three
   for the probability of a yes.
-* Every matchday each team meets all the others. In each stadium the team with the clearly smaller error scores a goal
-  (at least 5 % smaller; closer than that nobody scores). More goals wins: 3 points, a draw is 1.
-* A season lasts 22 days.
+* Every matchday each team meets one rival, and over a season it meets each of them twice. In each stadium the team with
+  the clearly smaller error scores a goal (at least 5 % smaller; closer than that nobody scores). More goals wins: 3
+  points, a draw is 1.
+* With 13 teams a season lasts 26 days, and every day one team rests.
 
 Answers are issued on day D for D+1 with data up to D-1. Each day gets its own file in ``data/league/days``, written
 once, so the commit history shows that it existed before the outcome did. Files whose phase is ``simulated`` were
@@ -39,7 +40,7 @@ LOTS = {
     67: "Villa de París", 71: "Pedro Zerolo", 74: "Fuente de la Mora", 76: "Pitis", 79: "Aviación Española",
     80: "Metropolitano", 81: "Artilleros",
 }  # fmt: skip
-# Car parks over 90 % full on 10 to 90 % of the days between June and November 2026, before the first matchday.
+# Car parks over 90 % full on 10 to 90 % of the days between June and November 2026.
 TIGHT_LOTS = [5, 7, 9, 12, 55, 67, 71, 79, 80]
 DISTRICTS = {
     "arganzuela": "Arganzuela", "barajas": "Barajas", "carabanchel": "Carabanchel", "centro": "Centro",
@@ -83,7 +84,7 @@ TEAMS = {
     "ridge": "Lineal", "forest": "Random Forest", "xgboost": "XGBoost", "lstm": "LSTM", "tabicl": "TabICL",
     "chronos": "Chronos-3", "timesfm": "TimesFM 2.5", "combo": "Combinado",
 }  # fmt: skip
-MATCHDAYS = 22
+MATCHDAYS = 26
 SEASON_START = date(2026, 12, 24)
 GOAL = 0.95
 OPEN = 5  # stadiums whose outcome must be known to play a matchday
@@ -343,20 +344,27 @@ def goals(errors: pd.DataFrame, home: str, away: str) -> tuple[list[str], list[s
     return list(errors.index[h < GOAL * a]), list(errors.index[a < GOAL * h])
 
 
-def standings(days: list[pd.DataFrame]) -> list[dict]:
+def fixtures(teams: list[str]) -> list[list[tuple[str, str]]]:
+    """Double round robin with the circle method. With an odd number of teams, one rests every day."""
+    ring, first = [*teams, *([None] if len(teams) % 2 else [])], []
+    for day in range(len(ring) - 1):
+        pairs = [(ring[i], ring[-1 - i]) for i in range(len(ring) // 2)]
+        first.append([(b, a) if day % 2 else (a, b) for a, b in pairs if a and b])
+        ring = [ring[0], ring[-1], *ring[1:-1]]
+    return first + [[(b, a) for a, b in day] for day in first]
+
+
+def standings(matches: list[dict]) -> list[dict]:
     table = {t: dict(team=t, played=0, won=0, drawn=0, lost=0, gf=0, ga=0, points=0) for t in TEAMS}
-    teams = list(TEAMS)
-    for errors in days:
-        for i, home in enumerate(teams):
-            for away in teams[i + 1 :]:
-                hg, ag = map(len, goals(errors, home, away))
-                for team, mine, theirs in ((home, hg, ag), (away, ag, hg)):
-                    row, result = table[team], "won" if mine > theirs else "lost" if mine < theirs else "drawn"
-                    row["played"] += 1
-                    row[result] += 1
-                    row["gf"] += mine
-                    row["ga"] += theirs
-                    row["points"] += {"won": 3, "drawn": 1, "lost": 0}[result]
+    for m in matches:
+        hg, ag = len(m["home_goals"]), len(m["away_goals"])
+        for team, mine, theirs in ((m["home"], hg, ag), (m["away"], ag, hg)):
+            row, result = table[team], "won" if mine > theirs else "lost" if mine < theirs else "drawn"
+            row["played"] += 1
+            row[result] += 1
+            row["gf"] += mine
+            row["ga"] += theirs
+            row["points"] += {"won": 3, "drawn": 1, "lost": 0}[result]
     return sorted(table.values(), key=lambda r: (-r["points"], r["ga"] - r["gf"], -r["gf"], r["team"]))
 
 
@@ -365,26 +373,25 @@ def read_days() -> dict[pd.Timestamp, pd.DataFrame]:
 
 
 def seasons(history: pd.DataFrame, days: dict[pd.Timestamp, pd.DataFrame]) -> list[dict]:
-    """Preseason (number 0) and then one season every 22 days."""
+    """Preseason (number 0) and then one season after another, all with the same calendar."""
     blocks: dict[int, list] = {}
     for target, day in days.items():
-        block = max(0, (target.date() - SEASON_START).days // MATCHDAYS + 1)
-        blocks.setdefault(block, []).append((target, day))
-    out = []
+        block, i = divmod((target.date() - SEASON_START).days, MATCHDAYS)
+        blocks.setdefault(block + 1, []).append((i, target, day))
+    out, calendar = [], fixtures(list(TEAMS))
     for block, played in sorted(blocks.items()):
-        rows, known = [], []
-        for i, (target, day) in enumerate(played):
+        rows = []
+        for i, target, day in played:
             errors = errors_of(day, outcomes(history, target))
-            if block:
-                i = (target.date() - SEASON_START).days % MATCHDAYS
+            matches = [dict(home=h, away=a) for h, a in calendar[i]]
             row = dict(day=i + 1, date=f"{target:%Y-%m-%d}", issued=str(day["issued_at"].iloc[0]))
-            row |= dict(simulated=day["phase"].iloc[0] == "simulated", played=len(errors) >= OPEN)
+            row |= dict(simulated=day["phase"].iloc[0] == "simulated", played=len(errors) >= OPEN, matches=matches)
             if row["played"]:
-                known.append(errors)
-                values = errors.astype(object).where(errors.notna(), None)
-                row["errors"] = {k: [v if v is None else round(v, 4) for v in values.loc[k]] for k in values.index}
+                for m in matches:
+                    m["home_goals"], m["away_goals"] = goals(errors, m["home"], m["away"])
             rows.append(row)
-        out.append(dict(number=block, days=rows, table=standings(known)))
+        table = standings([m for row in rows if row["played"] for m in row["matches"]])
+        out.append(dict(number=block, days=rows, table=table))
     return out
 
 
@@ -407,7 +414,7 @@ def build_site(history: pd.DataFrame) -> dict:
             )
         stadiums[name] = dict(label=s.label, kind=s.kind, unit=s.unit, places=places)
     out = dict(
-        updated=datetime.now(UTC).strftime("%Y-%m-%dT%H:%MZ"), teams=TEAMS, matchdays=MATCHDAYS, goal=GOAL,
+        updated=datetime.now(UTC).strftime("%Y-%m-%dT%H:%MZ"), teams=TEAMS, matchdays=MATCHDAYS, 
         seasons=seasons(history, days), dates=[f"{t:%Y-%m-%d}" for t in recent], stadiums=stadiums,
     )  # fmt: skip
     SITE.parent.mkdir(parents=True, exist_ok=True)

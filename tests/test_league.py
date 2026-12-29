@@ -26,13 +26,22 @@ def test_missing_team_concedes():
     assert league.goals(errors, "a", "b") == (["x", "y"], [])
 
 
-def test_everybody_plays_everybody():
-    errors = pd.DataFrame([[float(i + 1) for i in range(len(league.TEAMS))]] * 3, columns=list(league.TEAMS))
-    table = league.standings([errors])
-    n = len(league.TEAMS) - 1
-    assert {r["played"] for r in table} == {n}
-    assert [r["points"] for r in table] == [3 * k for k in range(n, -1, -1)]
-    assert sum(r["gf"] for r in table) == sum(r["ga"] for r in table)
+def test_everybody_plays_everybody_home_and_away():
+    teams = list(league.TEAMS)
+    calendar = league.fixtures(teams)
+    assert len(calendar) == league.MATCHDAYS
+    assert all(len({t for m in day for t in m}) == 2 * len(day) == len(teams) - 1 for day in calendar)
+    assert sorted(m for day in calendar for m in day) == sorted((a, b) for a in teams for b in teams if a != b)
+
+
+def test_standings():
+    match = lambda h, a, hg, ag: dict(home=h, away=a, home_goals=["x"] * hg, away_goals=["y"] * ag)
+    table = league.standings([match("naive", "arima", 1, 1), match("ets", "naive", 2, 0)])
+    assert [(r["team"], r["played"], r["points"]) for r in table[:3]] == [
+        ("ets", 1, 3),
+        ("arima", 1, 1),
+        ("naive", 2, 1),
+    ]
 
 
 def test_outcomes(history):

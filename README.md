@@ -212,7 +212,8 @@ texts. The toxic comments are not judged with 50 texts, where no model beats cha
 ## The league
 
 Every morning thirteen teams (twelve models and their median) answer eight questions about tomorrow's Madrid. A goal is an error
-at least 5 % smaller than the rival's, and every day everybody plays everybody.
+at least 5 % smaller than the rival's, and every day each team plays one rival. A season is a double
+round robin of 26 days, with one team resting each day.
 
 | Kind of question | Stadiums | Error |
 |---|---|---|

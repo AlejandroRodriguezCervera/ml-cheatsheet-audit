@@ -15,7 +15,7 @@ const day = (iso) => {
   const d = new Date(iso + 'T12:00')
   return d.toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '')
 }
-let data, season, matchday, rival = null, stadium = 'lots', place = null, star = 'chronos'
+let data, season, matchday, stadium = 'lots', place = null, star = 'chronos'
 
 const ids = () => Object.keys(data.teams)
 const some = (s) => s.days.some((d) => d.played)
@@ -40,44 +40,36 @@ const seasonTabs = () => data.seasons.length < 2 ? null
 
 function standings() {
   const s = data.seasons[season], rows = s.table
-  const rivals = Object.keys(data.teams).length - 1
-  const head = ['', 'Equipo', 'J', 'G', 'E', 'P', 'Dif', 'Pt']
+  const head = ['', 'Equipo', 'PJ', 'G', 'E', 'P', 'Dif', 'Pt']
   const widths = [3, 14, 4, 4, 3, 4, 4, 4]
   const t = el('table', {}, el('colgroup', {}, widths.map((w) => { const c = el('col'); c.style.width = w + 'ch'; return c })),
     el('thead', {}, el('tr', {}, head.map((h, i) => el('th', { textContent: h, className: i === 1 ? 'n' : '', scope: 'col' })))),
     el('tbody', {}, rows.map((r, i) => el('tr', { className: i === 0 ? 'lead' : i < 4 ? 'top' : i > rows.length - 4 ? 'low' : '' },
-      [i + 1, data.teams[r.team], r.played / rivals, r.won, r.drawn, r.lost, r.gf - r.ga, r.points].map((v, j) => el('td', { textContent: String(v).replace('-', '−'), className: j === 1 ? 'n' : '' }))))))
+      [i + 1, data.teams[r.team], r.played, r.won, r.drawn, r.lost, r.gf - r.ga, r.points].map((v, j) => el('td', { textContent: String(v).replace('-', '−'), className: j === 1 ? 'n' : '' }))))))
   const played = s.days.filter((d) => d.played).length, fake = s.days.filter((d) => d.simulated).length
   const lead = rows[0], out = [el('h1', { textContent: 'LIGA DE MODELOS' }), banner(), seasonTabs(), t]
   out.push(el('h2', { textContent: played ? `Tras ${played} de ${data.matchdays} jornadas` : 'La primera jornada se juega pronto' }))
-  if (played) out.push(el('p', {}, `Cada jornada (J) son ${rivals} partidos: todos contra todos.`))
   if (played) out.push(el('p', {}, `Manda ${data.teams[lead.team]} con ${lead.points} puntos. `, el('span', { className: 'y', textContent: 'Líder' }), ', ', el('span', { className: 'c', textContent: 'Champions' }), ' y ', el('span', { className: 'r', textContent: 'descenso' }), '.'))
   if (s.number && fake) out.push(el('p', { className: 'r', textContent: `Las jornadas 1 a ${fake} son una simulación hecha después.` }))
   return out
 }
 
-const beats = (a, b) => (a ?? Infinity) < data.goal * (b ?? Infinity)
 function results() {
-  const s = data.seasons[season], teams = ids()
+  const s = data.seasons[season]
   matchday ??= Math.max(0, s.days.findLastIndex((d) => d.played))
-  rival ??= s.table[0].team
-  const d = s.days[matchday], me = teams.indexOf(rival)
+  const d = s.days[matchday], rest = ids().find((t) => !d.matches.some((m) => m.home === t || m.away === t))
   const out = [el('h1', { textContent: `JORNADA ${d.day}` }), banner(d), seasonTabs(), el('h2', { textContent: `Predicciones para el ${day(d.date)}` })]
-  const choose = el('select', { ariaLabel: 'Equipo' }, teams.map((t) => el('option', { value: t, textContent: data.teams[t], selected: t === rival })))
-  choose.onchange = () => { rival = choose.value; show() }
-  out.push(el('p', {}, 'Partidos de ', choose))
   if (!d.played) out.push(el('p', { textContent: 'Aún no se sabe qué pasó ese día. El marcador se abre cuando lleguen los datos.' }))
-  teams.forEach((t, i) => {
-    if (i === me) return
-    const E = Object.entries(d.errors ?? {}), mine = E.filter(([, e]) => beats(e[me], e[i])), theirs = E.filter(([, e]) => beats(e[i], e[me]))
-    const h = mine.length, a = theirs.length, detail = el('div', { className: 'goals', hidden: true })
-    if (d.played) for (const [team, g] of [[rival, mine], [t, theirs]])
-      detail.append(el('div', { textContent: `${data.teams[team]}: ${g.map(([x]) => data.stadiums[x].label).join(', ') || 'sin goles'}` }))
+  for (const m of d.matches) {
+    const h = m.home_goals?.length, a = m.away_goals?.length, detail = el('div', { className: 'goals', hidden: true })
+    if (d.played) for (const [team, g] of [[m.home, m.home_goals], [m.away, m.away_goals]])
+      detail.append(el('div', { textContent: `${data.teams[team]}: ${g.map((x) => data.stadiums[x].label).join(', ') || 'sin goles'}` }))
     const b = el('button', { className: 'match', disabled: !d.played, onclick: () => { detail.hidden = !detail.hidden; b.setAttribute('aria-expanded', !detail.hidden) } },
-      el('span', { textContent: data.teams[rival], className: h > a ? 'won' : '' }), el('span', { textContent: d.played ? `${h} - ${a}` : 'v' }), el('span', { textContent: data.teams[t], className: a > h ? 'won' : '' }))
+      el('span', { textContent: data.teams[m.home], className: h > a ? 'won' : '' }), el('span', { textContent: d.played ? `${h} - ${a}` : 'v' }), el('span', { textContent: data.teams[m.away], className: a > h ? 'won' : '' }))
     b.setAttribute('aria-expanded', false)
     out.push(b, detail)
-  })
+  }
+  if (rest) out.push(el('p', { className: 'g', textContent: `Descansa: ${data.teams[rest]}` }))
   const move = (k, text) => el('button', { textContent: text, disabled: !s.days[matchday + k], onclick: () => { matchday += k; show() } })
   out.push(el('div', { className: 'pn' }, move(-1, '< Anterior'), move(1, 'Siguiente >')))
   if (d.played) out.push(el('p', { textContent: 'Pulsa un partido para ver los goles.' }))
@@ -134,7 +126,7 @@ const rules = () => {
       ['c', `Una tabla, lugar por lugar: ${kind('table')}.`],
       ['c', `Sí o no, con su probabilidad: ${kind('yesno')}`],
       ['y', 'En cada estadio marca gol quien falla menos que su rival. Si la diferencia es menor del 5 %, nadie marca.'],
-      ['c', 'Cada día juegan todos contra todos. Ganar da 3 puntos y empatar 1. Una temporada son 22 días.'],
+      ['c', `Cada día se juega un partido por equipo y uno descansa. En las ${data.matchdays} jornadas todos se enfrentan dos veces. Ganar da 3 puntos y empatar 1.`],
       ['y', 'Quien puede usar los festivos los conoce: Prophet, Chronos-3, Lineal, Random Forest, XGBoost y TabICL.'],
       ['c', '«Semana pasada» repite el dato de hace 7 días. «Combinado» es la mediana de los otros doce.'],
       ['r', 'La pretemporada y las 6 primeras jornadas de la temporada 1 son una simulación: se calcularon el 29 de diciembre, cuando la liga pasó de siete series a este formato. Cada modelo solo vio los datos de antes de cada jornada. Desde la 7 se predice antes y queda fechado en GitHub.'],
