@@ -1090,6 +1090,7 @@ ds,series,y
 2026-12-24,complaints,965.0
 2026-12-25,complaints,635.0
 2026-12-26,complaints,1296.0
+2026-12-27,complaints,1184.0
 2024-01-01,complaints_bins,53.0
 2024-01-02,complaints_bins,484.0
 2024-01-03,complaints_bins,454.0
@@ -2177,10 +2178,11 @@ ds,series,y
 2026-12-20,complaints_bins,150.0
 2026-12-21,complaints_bins,470.0
 2026-12-22,complaints_bins,431.0
-2026-12-23,complaints_bins,341.0
-2026-12-24,complaints_bins,177.0
+2026-12-23,complaints_bins,342.0
+2026-12-24,complaints_bins,175.0
 2026-12-25,complaints_bins,81.0
-2026-12-26,complaints_bins,198.0
+2026-12-26,complaints_bins,195.0
+2026-12-27,complaints_bins,139.0
 2024-01-01,complaints_furniture,61.0
 2024-01-02,complaints_furniture,428.0
 2024-01-03,complaints_furniture,434.0
@@ -3267,11 +3269,12 @@ ds,series,y
 2026-12-19,complaints_furniture,305.0
 2026-12-20,complaints_furniture,356.0
 2026-12-21,complaints_furniture,577.0
-2026-12-22,complaints_furniture,538.0
+2026-12-22,complaints_furniture,539.0
 2026-12-23,complaints_furniture,467.0
 2026-12-24,complaints_furniture,194.0
 2026-12-25,complaints_furniture,111.0
-2026-12-26,complaints_furniture,291.0
+2026-12-26,complaints_furniture,292.0
+2026-12-27,complaints_furniture,281.0
 2025-10-10,parked_night,44.245
 2025-10-11,parked_night,43.199
 2025-10-12,parked_night,42.556
@@ -3716,6 +3719,7 @@ ds,series,y
 2026-12-25,parked_night,44.146
 2026-12-26,parked_night,43.912
 2026-12-27,parked_night,46.672
+2026-12-28,parked_night,44.515
 2025-10-09,parked_noon,76.47
 2025-10-10,parked_noon,68.985
 2025-10-11,parked_noon,61.089
@@ -4161,6 +4165,7 @@ ds,series,y
 2026-12-25,parked_noon,44.882
 2026-12-26,parked_noon,58.768
 2026-12-27,parked_noon,60.712
+2026-12-28,parked_noon,68.792
 2024-01-01,temperature,6.348
 2024-01-02,temperature,5.488
 2024-01-03,temperature,10.476
