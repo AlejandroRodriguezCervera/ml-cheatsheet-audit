@@ -37,6 +37,7 @@ svg text{font:30px VT323,monospace;fill:#fff}
 #keys a{text-decoration:none;text-align:center;line-height:1.35;color:#000}
 #keys .r{background:var(--r)}#keys .g{background:var(--g)}#keys .y{background:var(--y)}#keys .c{background:var(--c)}#keys .m{background:var(--m)}
 .key{background:var(--m);color:#000;text-decoration:none;padding:0 1ch}
+pre{font:inherit;color:var(--g);white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.05;margin:0 0 .4em;padding-left:1ch}
 .cand{display:flex;justify-content:space-between;gap:1ch;text-decoration:none}.cand span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cand span:last-child{color:var(--y);white-space:nowrap}
 #keys a[aria-current]{text-decoration:underline;text-decoration-thickness:3px}
 #out{width:40ch;margin:0 auto;display:flex;justify-content:space-between;align-items:center;height:2em;color:#bbb}

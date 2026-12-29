@@ -151,12 +151,23 @@ function signings() {
   return [el('h1', { textContent: 'FICHAJES' }),
     el('p', { className: 'y', textContent: `¿Quién falta en la liga? La temporada ${s.number + 1} empieza el ${day(first.toLocaleDateString('sv'))}.` }),
     link('pedir-modelo.yml', 'Pide un modelo', 'Di cuál quieres ver y por qué ganaría.'),
-    link('enviar-modelo.yml', 'Envía el tuyo', 'Un archivo de Python. Hay un ejemplo y puedes probarlo antes contra la liga.'),
+    link('enviar-modelo.yml', 'Envía el tuyo', 'Un archivo de Python, a partir de un ejemplo.'),
+    el('p', {}, el('a', { className: 'key', href: '#206', textContent: 'Pruébalo antes' }), el('br'), 'En tu ordenador, contra los trece equipos.'),
     el('h2', { textContent: 'Candidatos' }), list,
     el('p', { className: 'g', textContent: 'Para votar, entra en uno y dale al pulgar arriba. Hace falta una cuenta de GitHub.' })]
 }
 
-const PAGES = { 201: standings, 202: results, 203: tomorrow, 204: signings, 205: rules }
+const trial = () => {
+  const step = (text, ...code) => [el('p', { className: 'c', textContent: text }), code.length ? el('pre', { textContent: code.join('\n') }) : null]
+  return [el('h1', { textContent: 'PRUEBA' }), el('p', { className: 'y' }, 'Juega con tu modelo contra la liga, en tu ordenador. Necesitas git y ', el('a', { href: 'https://docs.astral.sh/uv/getting-started/installation/', textContent: 'uv' }), '.'),
+    ...step('1. Descarga la liga e instálala', `git clone https://github.com/${REPO}`, `cd ${REPO.split('/')[1]}`, 'uv venv', 'uv pip install -e .'),
+    ...step('2. Copia el ejemplo y cambia la función forecast', 'cp examples/my_model.py mi_modelo.py'),
+    ...step('3. Que juegue los últimos 7 días', 'uv run --no-sync chuleta tryout mi_modelo.py'),
+    el('p', { textContent: 'Verás su puesto en cada pregunta y cuántos partidos gana. Si te convence, envíalo.' }),
+    el('p', {}, el('a', { className: 'key', href: ISSUE + 'enviar-modelo.yml', textContent: 'Envía el tuyo' }), ' ', el('a', { className: 'key', href: `https://github.com/${REPO}/blob/main/examples/my_model.py`, textContent: 'Ver el ejemplo' }))].filter(Boolean)
+}
+
+const PAGES = { 201: standings, 202: results, 203: tomorrow, 204: signings, 205: rules, 206: trial }
 function show() {
   const n = PAGES[location.hash.slice(1)] ? location.hash.slice(1) : '201'
   $('#num').textContent = 'P' + n
