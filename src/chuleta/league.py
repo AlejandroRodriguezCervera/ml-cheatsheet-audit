@@ -313,10 +313,10 @@ def play(today: date | None = None) -> int:
 
 def simulate(target: date) -> str:
     """Plays a past day as if it were still to come. The file is labelled, and never replaces a live one."""
-    import torch
-
-    torch.set_num_threads(1)
     if not (DAYS / f"{target:%Y-%m-%d}.csv").exists():
+        import torch
+
+        torch.set_num_threads(1)
         save(predict(read_history(), target, target - timedelta(days=2)), target, "simulated", "simulated")
     return f"{target}"
 
