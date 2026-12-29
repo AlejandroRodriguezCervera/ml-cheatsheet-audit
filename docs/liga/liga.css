@@ -39,3 +39,5 @@ svg text{font:30px VT323,monospace;fill:#fff}
 #keys a[aria-current]{text-decoration:underline;text-decoration-thickness:3px}
 #out{width:40ch;margin:0 auto;display:flex;justify-content:space-between;align-items:center;height:2em;color:#bbb}
 #go{font:inherit;width:5ch;background:#000;color:var(--y);border:0;border-bottom:3px solid var(--y);text-align:center}
+select{font:inherit;background:#000;color:var(--y);border:0;border-bottom:3px solid var(--y);max-width:26ch}
+.match:disabled{color:inherit;cursor:default}

@@ -9,6 +9,7 @@ authors = [{ name = "Alejandro Rodríguez Cervera" }]
 dependencies = [
   "catboost>=1.2",
   "duckdb>=1.4",
+  "holidays>=0.60",
   "httpx>=0.28",
   "lightgbm>=4.6",
   "numpy>=2.1",

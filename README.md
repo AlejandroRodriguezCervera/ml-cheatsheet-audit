@@ -211,10 +211,26 @@ texts. The toxic comments are not judged with 50 texts, where no model beats cha
 
 ## The league
 
-Every morning twelve teams (eleven models and their median) forecast tomorrow's Madrid: cars parked at noon and at night, reports
-by neighbours, temperature and wind. They meet in a double round robin; a goal is an error at least 5 % smaller than
-the rival's. Forecasts are committed by [a scheduled workflow](.github/workflows/league.yml) before the day they are
-about, so the git history is the proof. The preseason is a back-test and is labelled as such.
+Every morning thirteen teams (twelve models and their median) answer eight questions about tomorrow's Madrid. A goal is an error
+at least 5 % smaller than the rival's, and every day everybody plays everybody.
+
+| Kind of question | Stadiums | Error |
+|---|---|---|
+| A number | cars parked at night, temperature, wind | absolute error |
+| A table | how full each of 18 car parks will be at noon; reports by neighbours in each of 21 districts | mean absolute error |
+| Yes or no, with a probability | will a car park pass 90 %? will a district get more reports than a week before? will it rain? | Brier score |
+
+Time series models forecast each series on its own and turn their interval into a probability. The linear model, Random Forest, XGBoost
+and TabICL get one row per place and day, with the latest figures, the same weekday of earlier weeks and the calendar. Every team that
+can use public holidays knows them.
+
+Answers are committed by [a scheduled workflow](.github/workflows/league.yml) before the day they are about, one file per day in
+`data/league/days`, so the git history is the proof.
+
+**Some matchdays are simulated.** The league started on 24 December 2026 with seven daily series, which suited the time series models.
+On 29 December it moved to this format, and the preseason and the first six matchdays of season 1 were computed again with it, after the
+fact. Each model only saw data from before each matchday, but those files say `simulated` and the website marks them in red. From
+matchday 7 (30 December) on, answers are issued live. The live forecasts of the first format are kept in `data/league/first-format`.
 
 ## Run it
 
@@ -240,7 +256,7 @@ original files; the 159 from Madrid are listed with their hashes in [`sources.js
 | `src/chuleta/tabular.py`, `forecast.py`, `synth.py` | the models and the synthetic worlds |
 | `src/chuleta/stats.py`, `report.py` | from raw runs to verdicts |
 | `src/chuleta/part2/` | images, texts and million-row tables: rules, sources, models and judging |
-| `src/chuleta/league.py` | the live league |
+| `src/chuleta/league.py`, `league_models.py` | the live league and how each team answers |
 | `docs/` | the website, plain HTML, CSS and JavaScript |
 
 ## Data and licences

@@ -183,7 +183,7 @@ function beyond(d) {
 
 function liga(L) {
   const s = L.seasons.findLast((q) => q.table.some((r) => r.played)) ?? L.seasons[0]
-  $('#liga').append(el('div', {}, el('div', {}, el('h2', { textContent: 'LIGA DE MODELOS' }), el('p', { textContent: 'Doce modelos predicen cada día cómo será mañana en Madrid: avisos de vecinos, aparcamientos y tiempo. Quien falla menos mete gol.' }), el('p', {}, el('span', { className: 'go', textContent: 'Ver la jornada' }))),
+  $('#liga').append(el('div', {}, el('div', {}, el('h2', { textContent: 'LIGA DE MODELOS' }), el('p', { textContent: 'Trece modelos responden cada día ocho preguntas sobre mañana en Madrid: el tiempo, los avisos de cada distrito, qué parkings se llenarán. Quien falla menos mete gol.' }), el('p', {}, el('span', { className: 'go', textContent: 'Ver la jornada' }))),
     el('table', {}, el('tbody', {}, s.table.slice(0, 5).map((r, i) => el('tr', {}, [i + 1, L.teams[r.team], r.points].map((v) => el('td', { textContent: v }))))))))
 }
 

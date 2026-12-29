@@ -1,15 +1,19 @@
-from collections import Counter
+from datetime import date
 
+import numpy as np
 import pandas as pd
+import pytest
 
 from chuleta import league
+from chuleta import league_models as models
 
 
-def test_everybody_meets_everybody_home_and_away():
-    days = league.fixtures(list(league.TEAMS))
-    assert len(days) == league.MATCHDAYS == 22
-    assert all(len({t for m in day for t in m}) == 12 for day in days)
-    assert set(Counter(m for day in days for m in day).values()) == {1}
+@pytest.fixture
+def history():
+    days = pd.date_range("2025-10-01", "2026-12-20", name="ds")
+    rng = np.random.default_rng(0)
+    df = pd.DataFrame({c: 50 + 10 * (days.day_of_week < 5) + rng.normal(0, 5, len(days)) for c in league.PLACES}, days)
+    return df
 
 
 def test_a_goal_needs_a_clearly_smaller_error():
@@ -18,31 +22,69 @@ def test_a_goal_needs_a_clearly_smaller_error():
 
 
 def test_missing_team_concedes():
-    errors = pd.DataFrame({"a": [1.0, 1.0]}, index=["x", "y"])
+    errors = pd.DataFrame({"a": [1.0, 1.0], "b": [np.nan, np.nan]}, index=["x", "y"])
     assert league.goals(errors, "a", "b") == (["x", "y"], [])
 
 
-def test_points():
-    teams = list(league.TEAMS)[:2]
-    match = dict(home=teams[0], away=teams[1], home_goals=["x", "y"], away_goals=["z"])
-    draw = dict(home=teams[1], away=teams[0], home_goals=[], away_goals=[])
-    table = {r["team"]: r for r in league.standings([match, draw], {})}
-    assert (table[teams[0]]["points"], table[teams[1]]["points"]) == (4, 1)
-    assert table[teams[0]]["gf"] == 2 and table[teams[1]]["form"] == ["l", "d"]
+def test_everybody_plays_everybody():
+    errors = pd.DataFrame([[float(i + 1) for i in range(len(league.TEAMS))]] * 3, columns=list(league.TEAMS))
+    table = league.standings([errors])
+    n = len(league.TEAMS) - 1
+    assert {r["played"] for r in table} == {n}
+    assert [r["points"] for r in table] == [3 * k for k in range(n, -1, -1)]
+    assert sum(r["gf"] for r in table) == sum(r["ga"] for r in table)
 
 
-def test_forecasts_never_use_the_future(monkeypatch):
+def test_outcomes(history):
+    day = pd.Timestamp("2026-12-15")
+    history.loc[day, "rain"], history.loc[day, "lot:5"], history.loc[day, "lot:7"] = 1.0, 90.0, np.nan
+    history.loc[day, "district:centro"] = history.loc[day - pd.Timedelta(days=7), "district:centro"]
+    real = league.outcomes(history, day)
+    assert real["rain"]["rain"] == 1 and real["full"]["lot:5"] == 1 and np.isnan(real["full"]["lot:7"])
+    assert real["more"]["district:centro"] == 0  # the same number is not more
+
+
+def test_yes_or_no_uses_the_brier_score(history):
+    day = pd.Timestamp("2026-12-15")
+    history.loc[day, "rain"] = 5.0
+    said = pd.DataFrame([{"stadium": "rain", "place": "rain", **dict.fromkeys(league.TEAMS, 0.8)}])
+    assert league.errors_of(said, league.outcomes(history, day)).loc["rain"].round(6).eq(0.04).all()
+
+
+def test_table_teams_never_see_the_future(history):
+    target, last = pd.Timestamp("2026-12-15"), pd.Timestamp("2026-12-13")
+    city = history[["temperature"]]
+    days = pd.date_range("2026-06-01", target)
+    asked = models.features(history[league._LOTS].copy(), city, days, 2).loc[target]
+    changed = history.copy()
+    changed.loc[changed.index > last] = -999.0
+    again = models.features(changed[league._LOTS], changed[["temperature"]], days, 2).loc[target]
+    pd.testing.assert_frame_equal(asked, again)
+
+
+def test_series_teams_never_see_the_future(history, monkeypatch):
     seen = {}
 
-    class Fake:
-        def run(self, y, freq, h, budget, seed):
-            seen["last"], seen["h"] = y.index[-1], h
-            v = pd.Series(range(h)).to_numpy()
-            return type("F", (), dict(median=v, low=v, high=v))
+    def forecasts(team, ys, target):
+        seen[team] = {(y.index[-1], len(y) > 0) for y in ys.values()}
+        return pd.DataFrame({"value": 50.0, "low": 40.0, "high": 60.0}, index=list(ys))
 
-    monkeypatch.setattr("chuleta.forecast.FORECASTERS", {t: Fake() for t in league.TEAMS})
-    index = pd.date_range("2026-01-01", "2026-03-31")
-    history = pd.concat([pd.DataFrame({"ds": index, "series": s, "y": 1.0}) for s in league.STADIUMS])
-    out = league.predict(history, pd.Timestamp("2026-03-10").date(), pd.Timestamp("2026-03-08").date())
-    assert seen == {"last": pd.Timestamp("2026-03-08"), "h": 2}
-    assert (out["value"] == 1).all()
+    monkeypatch.setattr(models, "forecasts", forecasts)
+    monkeypatch.setattr(models, "table_answers", lambda team, kind, X, y, asked: pd.Series(0.5, asked.index))
+    out = league.predict(history, date(2026, 12, 15), date(2026, 12, 13))
+    assert all(v == {(pd.Timestamp("2026-12-13"), True)} for v in seen.values()) and len(seen) == 8
+    assert out.groupby("stadium").size().to_dict() == {k: len(s.places) for k, s in league.STADIUMS.items()}
+    assert out[list(league.TEAMS)].notna().all().all()
+
+
+def test_probability_follows_the_interval():
+    f = pd.DataFrame({"value": [90.0, 100.0], "low": [80.0, 90.0], "high": [100.0, 110.0]}, index=["a", "b"])
+    p = models.probability(f, pd.Series(90.0, ["a", "b"]))
+    assert p["a"] == pytest.approx(0.5) and p["b"] == pytest.approx(0.9, abs=1e-3)
+
+
+def test_simulated_days_never_replace_live_ones(tmp_path, monkeypatch):
+    monkeypatch.setattr(league, "DAYS", tmp_path)
+    (tmp_path / "2026-12-31.csv").write_text("live")
+    league.simulate(date(2026, 12, 31))
+    assert (tmp_path / "2026-12-31.csv").read_text() == "live"

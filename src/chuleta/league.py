@@ -1,18 +1,21 @@
-"""The live league: every day each model predicts tomorrow's Madrid, and they play football matches over it.
+"""The live league: every day each model answers eight questions about tomorrow's Madrid, and they play over it.
 
-* A stadium is one real number per day (parked cars, reports by neighbours, temperature...).
-* Every matchday each model meets one rival. In each stadium the model with the clearly smaller error scores
-  a goal (at least 5 % smaller; closer than that nobody scores). More goals wins: 3 points, a draw is 1.
-* Twelve teams play a double round robin, so a season lasts 22 days.
+* A stadium is one question. Three ask for a number, two for a whole table (every car park, every district) and three
+  for the probability of a yes.
+* Every matchday each team meets all the others. In each stadium the team with the clearly smaller error scores a goal
+  (at least 5 % smaller; closer than that nobody scores). More goals wins: 3 points, a draw is 1.
+* A season lasts 22 days.
 
-Forecasts are issued in the morning of day D for D+1 using data up to D-1 and are only ever appended to
-``data/league/forecasts.csv``, so the commit history shows they existed before the answer did.
+Answers are issued on day D for D+1 with data up to D-1. Each day gets its own file in ``data/league/days``, written
+once, so the commit history shows that it existed before the outcome did. Files whose phase is ``simulated`` were
+computed afterwards, with the same rule about what was known, and the site says so.
 """
 
 from __future__ import annotations
 
 import io
 import json
+from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
@@ -22,43 +25,72 @@ import pandas as pd
 
 from . import series
 from .sources import ROOT, number
+from .tasks import clean
 
 HOME = ROOT / "data" / "league"
-HISTORY, FORECASTS = HOME / "history.csv", HOME / "forecasts.csv"
+HISTORY, DAYS = HOME / "history.csv", HOME / "days"
 SITE = ROOT / "docs" / "data" / "league.json"
 CATALOGUE = "https://datos.madrid.es/api/3/action/package_show?id="
 WEATHER = "https://ciudadesabiertas.madrid.es/dynamicAPI/API/query/meteo_tiemporeal_ult.csv?pageSize=20000"
 
+LOTS = {
+    5: "Recuerdo", 7: "Avenida de Portugal", 9: "Recoletos", 12: "Almagro", 22: "Orense", 25: "Marqués de Salamanca",
+    27: "Fuencarral", 52: "Olavide", 53: "Plaza de España", 55: "Plaza Mayor", 57: "San Epifanio",
+    67: "Villa de París", 71: "Pedro Zerolo", 74: "Fuente de la Mora", 76: "Pitis", 79: "Aviación Española",
+    80: "Metropolitano", 81: "Artilleros",
+}  # fmt: skip
+# Car parks over 90 % full on 10 to 90 % of the days between June and November 2026, before the first matchday.
+TIGHT_LOTS = [5, 7, 9, 12, 55, 67, 71, 79, 80]
+DISTRICTS = {
+    "arganzuela": "Arganzuela", "barajas": "Barajas", "carabanchel": "Carabanchel", "centro": "Centro",
+    "chamartin": "Chamartín", "chamberi": "Chamberí", "ciudad lineal": "Ciudad Lineal",
+    "fuencarral-el pardo": "Fuencarral", "hortaleza": "Hortaleza", "latina": "Latina", "moncloa-aravaca": "Moncloa",
+    "moratalaz": "Moratalaz", "puente de vallecas": "Puente Vallecas", "retiro": "Retiro", "salamanca": "Salamanca",
+    "san blas-canillejas": "San Blas", "tetuan": "Tetuán", "usera": "Usera", "vicalvaro": "Vicálvaro",
+    "villa de vallecas": "Villa Vallecas", "villaverde": "Villaverde",
+}  # fmt: skip
+PLACES = (
+    {f"lot:{k}": v for k, v in LOTS.items()}
+    | {f"district:{k}": v for k, v in DISTRICTS.items()}
+    | {"parked_night": "Madrid", "temperature": "Madrid", "wind_speed": "Madrid", "rain": "Madrid"}
+)
+_LOTS, _DISTRICTS = [f"lot:{k}" for k in LOTS], [f"district:{k}" for k in DISTRICTS]
+
+
+@dataclass(frozen=True)
+class Stadium:
+    label: str
+    kind: str  # number, table or yesno
+    places: list[str]
+    unit: str
+
+
 STADIUMS = {
-    "parked_noon": "Parkings a mediodía",
-    "parked_night": "Parkings de noche",
-    "complaints": "Avisos de vecinos",
-    "complaints_furniture": "Muebles en la calle",
-    "complaints_bins": "Contenedores",
-    "temperature": "Temperatura",
-    "wind_speed": "Viento",
+    "parked_night": Stadium("Parkings de noche", "number", ["parked_night"], "% de plazas ocupadas"),
+    "temperature": Stadium("Temperatura", "number", ["temperature"], "°C"),
+    "wind_speed": Stadium("Viento", "number", ["wind_speed"], "m/s"),
+    "lots": Stadium("Cada parking", "table", _LOTS, "% de plazas ocupadas a mediodía"),
+    "districts": Stadium("Avisos por distrito", "table", _DISTRICTS, "avisos de vecinos"),
+    "full": Stadium(
+        "¿Parking lleno?", "yesno", [f"lot:{k}" for k in TIGHT_LOTS], "% de probabilidad de pasar del 90 %"
+    ),
+    "more": Stadium("¿Más avisos?", "yesno", _DISTRICTS, "% de probabilidad de superar los de hace 7 días"),
+    "rain": Stadium("¿Lloverá?", "yesno", ["rain"], "% de probabilidad de 1 litro o más"),
 }
+FULL, WET = 90.0, 1.0
 TEAMS = {
     "naive": "Semana pasada", "arima": "AutoARIMA", "ets": "ETS", "theta": "Theta", "prophet": "Prophet",
-    "ridge": "Lineal", "forest": "Random Forest", "xgboost": "XGBoost", "lstm": "LSTM",
+    "ridge": "Lineal", "forest": "Random Forest", "xgboost": "XGBoost", "lstm": "LSTM", "tabicl": "TabICL",
     "chronos": "Chronos-3", "timesfm": "TimesFM 2.5", "combo": "Combinado",
 }  # fmt: skip
-MATCHDAYS = 2 * (len(TEAMS) - 1)
+MATCHDAYS = 22
+SEASON_START = date(2026, 12, 24)
 GOAL = 0.95
-BUDGET = 4.0
+OPEN = 5  # stadiums whose outcome must be known to play a matchday
+LIMITS = (0.02, 0.98)  # nobody may be completely sure
 
 
 # ------------------------------------------------------------------ data
-
-
-def seed_history() -> pd.DataFrame:
-    """The first two and a half years come from the benchmark series."""
-    parts = []
-    for name in STADIUMS:
-        _, y = series.load()[name]
-        parts.append(pd.DataFrame({"ds": y.index, "series": name, "y": y.to_numpy()}))
-    df = pd.concat(parts)
-    return df[df["ds"] >= "2024-01-01"]
 
 
 def _get(url: str) -> httpx.Response:
@@ -75,226 +107,309 @@ def _resources(dataset: str) -> list[dict]:
     return [r for r in _get(CATALOGUE + dataset).json()["result"]["resources"] if r["format"] == "CSV"]
 
 
-def _parking(start: date, end: date) -> dict[str, pd.Series]:
+def lots(d: pd.DataFrame) -> pd.DataFrame:
+    """Share of taken spaces (%) at noon in each car park."""
+    d = d[["dateServ", "hour", "idParking", "freeParking", "parkingSpaces"]].copy()
+    for c in d.columns[1:]:
+        d[c] = number(d[c])
+    ok = (d["freeParking"] >= 0) & (d["freeParking"] <= d["parkingSpaces"]) & (d["parkingSpaces"] > 0)
+    d = d[ok & (d["hour"] == 12) & d["idParking"].isin(list(LOTS))]
+    d["y"] = 100 * (1 - d["freeParking"] / d["parkingSpaces"])
+    wide = d.pivot_table(index=pd.to_datetime(d["dateServ"]), columns=d["idParking"].astype(int), values="y")
+    return wide.add_prefix("lot:")
+
+
+def night(d: pd.DataFrame) -> pd.Series:
+    y = series.parked(d)
+    return y[y.index.hour == 3].rename(lambda t: t.normalize())
+
+
+def districts(d: pd.DataFrame) -> pd.DataFrame:
+    """Reports by neighbours per day in each district."""
+    when = pd.to_datetime(d["FECHA_DE_RECEPCION"], format="%d/%m/%Y", errors="coerce")
+    name = clean(d["DISTRITO"]).str.normalize("NFD").str.replace(r"[\u0300-\u036f]", "", regex=True)
+    name = name.str.replace(" - ", "-").replace("san blas", "san blas-canillejas")
+    return pd.crosstab(when, name).reindex(columns=list(DISTRICTS), fill_value=0).add_prefix("district:")
+
+
+def _parking(start: date, end: date) -> pd.DataFrame:
     months = {f"{d:%Y%m}" for d in pd.date_range(start, end)}
     urls = [r["url"] for r in _resources("900032-0-emt-aparcamientos-plazas") if r["url"][-10:-4] in months]
-    y = series.parked(pd.concat([_csv(u) for u in urls], ignore_index=True))
-    at = lambda hour: y[y.index.hour == hour].rename(lambda t: t.normalize())
-    return {"parked_noon": at(12), "parked_night": at(3)}
+    d = pd.concat([_csv(u) for u in urls], ignore_index=True)
+    return lots(d).join(night(d).rename("parked_night"), how="outer")
 
 
-def _complaints(start: date, end: date) -> dict[str, pd.Series]:
+def _complaints(start: date, end: date) -> pd.DataFrame:
     wanted = {f"recibidos (SIC). {year}" for year in (start.year, end.year)}
     urls = [r["url"] for r in _resources("212411-0-madrid-avisa") if any(w in r["description"] for w in wanted)]
-    columns = ["FECHA_DE_RECEPCION", "CATEGORIA_NIVEL1"]
-    d = pd.concat([_csv(u, sep=";", usecols=columns, on_bad_lines="skip") for u in urls], ignore_index=True)
-    counts = series.complaints(d).fillna(0)
-    return {name: counts[name] for name in series.COMPLAINTS if name in STADIUMS}
+    columns = ["FECHA_DE_RECEPCION", "DISTRITO"]
+    return districts(
+        pd.concat([_csv(u, sep=";", usecols=columns, on_bad_lines="skip") for u in urls], ignore_index=True)
+    )
 
 
-def _weather(start: date, end: date) -> dict[str, pd.Series]:
+def _weather(start: date, end: date) -> pd.DataFrame:
     d = _csv(WEATHER, sep=";")
     hours = [f"{h:02d}" for h in range(1, 25)]
     values = np.column_stack([number(d[f"H{h}"]).where(d[f"V{h}"] == "V") for h in hours])
     d["ds"] = pd.to_datetime(d["ANO"] + "-" + d["MES"].str.zfill(2) + "-" + d["DIA"].str.zfill(2))
-    d["ok"] = np.isfinite(values).sum(axis=1) >= 18
-    d["y"] = np.where(d["ok"], np.nansum(values, axis=1) / np.maximum(1, np.isfinite(values).sum(axis=1)), np.nan)
+    seen = np.isfinite(values).sum(axis=1)
+    d["total"], d["mean"] = np.nansum(values, axis=1), np.nansum(values, axis=1) / np.maximum(1, seen)
     out = {}
-    for code, name in ((83, "temperature"), (81, "wind_speed")):
-        stations = d[d["ok"] & (number(d["MAGNITUD"]) == code)].groupby("ds")["y"]
+    for code, name, how in ((83, "temperature", "mean"), (81, "wind_speed", "mean"), (89, "rain", "total")):
+        stations = d[(seen >= 18) & (number(d["MAGNITUD"]) == code)].groupby("ds")[how]
         out[name] = stations.mean()[stations.count() >= 5]
-    return out
+    return pd.DataFrame(out)
 
 
 def fetch_recent(start: date, end: date) -> pd.DataFrame:
     """Daily values between two dates from the live feeds. A source that is down is simply missing today."""
-    rows = []
+    parts = []
     for source in (_parking, _complaints, _weather):
         try:
-            for name, y in source(start, end).items():
-                rows.append(pd.DataFrame({"ds": y.index, "series": name, "y": y.to_numpy(float)}))
+            parts.append(source(start, end))
         except (httpx.HTTPError, KeyError, ValueError) as error:
             print(f"warning: {source.__name__} unavailable: {error!r}")
-    df = pd.concat(rows, ignore_index=True) if rows else pd.DataFrame(columns=["ds", "series", "y"])
-    return df[(df["ds"] >= pd.Timestamp(start)) & (df["ds"] <= pd.Timestamp(end))]
+    df = pd.concat(parts, axis=1) if parts else pd.DataFrame(index=pd.DatetimeIndex([]))
+    return df.sort_index().loc[pd.Timestamp(start) : pd.Timestamp(end)]
+
+
+def read_history() -> pd.DataFrame:
+    return pd.read_csv(HISTORY, parse_dates=["ds"], index_col="ds")
 
 
 def update_history(today: date) -> pd.DataFrame:
     """Refresh the last days (sources revise their figures) and keep everything older as it was."""
-    HOME.mkdir(parents=True, exist_ok=True)
-    old = pd.read_csv(HISTORY, parse_dates=["ds"]) if HISTORY.exists() else seed_history()
-    start = max(old["ds"].max().date() - timedelta(days=7), today - timedelta(days=60))
-    if (gap := old.groupby("series")["ds"].max().min().date()) < start:
-        start = max(gap, today - timedelta(days=60))
-    new = fetch_recent(start, today - timedelta(days=1))
-    df = pd.concat([old, new]).drop_duplicates(["ds", "series"], keep="last").sort_values(["series", "ds"])
-    df["y"] = df["y"].astype(float).round(3)
-    df.to_csv(HISTORY, index=False, date_format="%Y-%m-%d")
+    old = read_history()
+    oldest = min(old[c].last_valid_index() for c in old).date()
+    start = max(min(today - timedelta(days=8), oldest), today - timedelta(days=60))
+    new = fetch_recent(start, today - timedelta(days=1)).reindex(columns=old.columns)
+    df = new.combine_first(old)[old.columns].sort_index().round(3)
+    df.to_csv(HISTORY, date_format="%Y-%m-%d", index_label="ds")
     return df
 
 
-# ------------------------------------------------------------------ forecasts
+# ------------------------------------------------------------------ answers
 
 
-def predict(history: pd.DataFrame, target: date, known_until: date, workers: int = 1) -> pd.DataFrame:
+def _threshold(stadium: str, history: pd.DataFrame, target: pd.Timestamp) -> pd.Series:
+    """A yes means going over this value."""
+    places = STADIUMS[stadium].places
+    if stadium == "more":
+        return history[places].shift(7, freq="D").reindex([target]).iloc[0]
+    return pd.Series(FULL if stadium == "full" else WET, places)
+
+
+def outcomes(history: pd.DataFrame, target: pd.Timestamp) -> dict[str, pd.Series]:
+    """What happened, stadium by stadium. Places without data are missing."""
+    out = {}
+    day = history.reindex([target]).iloc[0]
+    for name, s in STADIUMS.items():
+        y = day[s.places].astype(float)
+        if s.kind == "yesno":
+            limit = _threshold(name, history, target)
+            yes = (y > limit) if name == "more" else (y >= limit)
+            y = yes.astype(float).where(y.notna() & limit.notna())
+        out[name] = y
+    return out
+
+
+def _table_team(team: str, stadium: str, known: pd.DataFrame, target: pd.Timestamp) -> pd.Series:
+    from . import league_models as M
+
+    s = STADIUMS[stadium]
+    panel = known[s.places]
+    last = panel.dropna(how="all").index[-1]
+    gap = (target - last).days
+    panel = panel.loc[panel.first_valid_index() :]
+    city = pd.DataFrame(
+        {"lots": known[_LOTS].mean(axis=1), "reports": known[_DISTRICTS].sum(axis=1, min_count=1),
+         **{c: known[c].ffill(limit=5) for c in ("temperature", "rain")}}
+    )  # fmt: skip
+    days = pd.date_range(panel.index[0] + pd.Timedelta(days=28 + gap), last)[-730:]
+    X = M.features(panel, city, days.append(pd.DatetimeIndex([target])), gap)
+    y = panel.stack(future_stack=True).reindex(X.index)
+    if s.kind == "yesno":
+        before = panel.shift(7).stack(future_stack=True).reindex(X.index)
+        limit = before if stadium == "more" else (FULL if stadium == "full" else WET)
+        yes = (y > limit) if stadium == "more" else (y >= limit)
+        y = yes.astype(float).where(y.notna() & (before.notna() if stadium == "more" else True))
+    asked = X.loc[[target]]
+    past = X.index.get_level_values(0) < target
+    use = past & y.notna().to_numpy()
+    kind = "clf" if s.kind == "yesno" else "reg"
+    y = y[use].astype(int) if kind == "clf" else y[use]
+    return M.table_answers(team, kind, X[use], y, asked).droplevel(0)
+
+
+def predict(history: pd.DataFrame, target: date, known_until: date) -> pd.DataFrame:
     """Every team in every stadium for one target day, using only values up to ``known_until``."""
-    from .forecast import FORECASTERS
+    from . import league_models as M
 
-    rows = []
-    for name in STADIUMS:
-        y = history[history["series"] == name].set_index("ds")["y"].asfreq("D").interpolate()
-        y = y[: pd.Timestamp(known_until)].dropna().iloc[-1095:]
-        steps = (pd.Timestamp(target) - y.index[-1]).days
-        if steps > 5:
-            print(f"warning: {name} has no data since {y.index[-1]:%Y-%m-%d}, stadium closed")
+    target = pd.Timestamp(target)
+    known = history.loc[: pd.Timestamp(known_until)]
+    series_, closed = {}, []
+    for c in PLACES:
+        y = known[c].dropna()
+        if y.empty or (target - y.index[-1]).days > 5:
+            closed.append(c)
+        else:
+            series_[c] = y.asfreq("D").interpolate().iloc[-1095:]
+    stadiums = [k for k, s in STADIUMS.items() if any(p in series_ for p in s.places)]
+    if shut := [k for k in STADIUMS if k not in stadiums]:
+        print(f"warning: stadiums closed for lack of data: {', '.join(shut)}")
+    answers = {}
+    for team in M.SERIES_TEAMS:
+        try:
+            f = M.forecasts(team, series_, target)
+        except Exception as error:  # a team that does not show up concedes
+            print(f"warning: {team} failed: {error!r}")
             continue
-        for team in TEAMS:
-            if team == "combo":
-                continue
+        for k in stadiums:
+            here = f.loc[[p for p in STADIUMS[k].places if p in f.index]]
+            if STADIUMS[k].kind != "yesno":
+                answers[k, team] = here["value"]
+            elif k == "rain":  # rainfall is far from a bell curve; its logarithm is closer
+                answers[k, team] = M.probability(np.log1p(here.clip(lower=0)), np.log1p(_threshold(k, known, target)))
+            else:
+                answers[k, team] = M.probability(here, _threshold(k, known, target))
+    for team in M.TABLE_TEAMS:
+        for k in stadiums:
             try:
-                f = FORECASTERS[team].run(y, "D", max(2, steps), BUDGET, 0)
-                rows.append((target, name, team, *(float(v[steps - 1]) for v in (f.median, f.low, f.high))))
-            except Exception as error:  # a team that does not show up concedes that stadium
-                print(f"warning: {team} failed on {name}: {error!r}")
-    df = pd.DataFrame(rows, columns=["target", "series", "team", "value", "low", "high"])
-    combo = df.groupby(["target", "series"], as_index=False)[["value", "low", "high"]].median().assign(team="combo")
-    return pd.concat([df, combo], ignore_index=True).round(3)
+                answers[k, team] = _table_team(team, k, known, target)
+            except Exception as error:
+                print(f"warning: {team} failed on {k}: {error!r}")
+    rows = []
+    for k in stadiums:
+        wide = pd.DataFrame({t: answers[k, t] for t in TEAMS if (k, t) in answers})
+        wide = wide.reindex([p for p in STADIUMS[k].places if p in series_])
+        if STADIUMS[k].kind == "yesno":
+            wide = wide.clip(*LIMITS)
+        wide["combo"] = wide.median(axis=1)
+        wide.insert(0, "place", wide.index)
+        wide.insert(0, "stadium", k)
+        rows.append(wide)
+    return pd.concat(rows, ignore_index=True).reindex(columns=["stadium", "place", *TEAMS])
 
 
-def play(today: date | None = None) -> pd.DataFrame:
-    """The daily job: refresh data, issue tomorrow's forecasts once, rebuild the site data."""
-    now = datetime.now(ZoneInfo("Europe/Madrid"))
-    today = today or now.date()
+def save(answers: pd.DataFrame, target: date, issued: str, phase: str) -> None:
+    DAYS.mkdir(parents=True, exist_ok=True)
+    out = answers.round(3)
+    out.insert(0, "phase", phase)
+    out.insert(0, "issued_at", issued)
+    out.to_csv(DAYS / f"{target:%Y-%m-%d}.csv", index=False)
+
+
+def play(today: date | None = None) -> int:
+    """The daily job: refresh data, issue tomorrow's answers once, rebuild the site data."""
+    today = today or datetime.now(ZoneInfo("Europe/Madrid")).date()
     history = update_history(today)
     target = today + timedelta(days=1)
-    old = pd.read_csv(FORECASTS, parse_dates=["target"]) if FORECASTS.exists() else pd.DataFrame()
-    if old.empty or not ((old["target"] == pd.Timestamp(target)) & (old["phase"] == "live")).any():
-        new = predict(history, target, today - timedelta(days=1))
-        new.insert(0, "issued_at", datetime.now(UTC).strftime("%Y-%m-%dT%H:%MZ"))
-        new["phase"] = "live"
-        new["target"] = pd.to_datetime(new["target"])
-        old = pd.concat([old, new], ignore_index=True)
-        old.to_csv(FORECASTS, index=False, date_format="%Y-%m-%d")
-    build_site(history, old)
-    return old
+    if not (DAYS / f"{target:%Y-%m-%d}.csv").exists():
+        answers = predict(history, target, today - timedelta(days=1))
+        save(answers, target, datetime.now(UTC).strftime("%Y-%m-%dT%H:%MZ"), "live")
+    return len(build_site(history)["seasons"])
 
 
-def _one_past_day(args):
-    history, target = args
+def simulate(target: date) -> str:
+    """Plays a past day as if it were still to come. The file is labelled, and never replaces a live one."""
     import torch
 
     torch.set_num_threads(1)
-    return predict(history, target, target - timedelta(days=2))
-
-
-def preseason(last: date, workers: int = 4) -> pd.DataFrame:
-    """Replays the 22 days before the league started. Same rules, but played after the fact: a back-test."""
-    from concurrent.futures import ProcessPoolExecutor
-
-    history = pd.read_csv(HISTORY, parse_dates=["ds"])
-    days = [last - timedelta(days=i) for i in reversed(range(MATCHDAYS))]
-    with ProcessPoolExecutor(workers) as pool:
-        df = pd.concat(pool.map(_one_past_day, [(history, d) for d in days]), ignore_index=True)
-    df.insert(0, "issued_at", "back-test")
-    df["phase"] = "preseason"
-    df["target"] = pd.to_datetime(df["target"])
-    df.to_csv(FORECASTS, index=False, date_format="%Y-%m-%d")
-    return df
+    if not (DAYS / f"{target:%Y-%m-%d}.csv").exists():
+        save(predict(read_history(), target, target - timedelta(days=2)), target, "simulated", "simulated")
+    return f"{target}"
 
 
 # ------------------------------------------------------------------ football
 
 
-def fixtures(teams: list[str]) -> list[list[tuple[str, str]]]:
-    """Double round robin with the circle method; home and away swap in the second half."""
-    ring, first = list(teams), []
-    for day in range(len(ring) - 1):
-        pairs = [(ring[i], ring[-1 - i]) for i in range(len(ring) // 2)]
-        first.append([(b, a) if day % 2 else (a, b) for a, b in pairs])
-        ring = [ring[0], ring[-1], *ring[1:-1]]
-    return first + [[(b, a) for a, b in day] for day in first]
+def errors_of(day: pd.DataFrame, truth: dict[str, pd.Series]) -> pd.DataFrame:
+    """Average miss per stadium and team. In yes/no stadiums it is the Brier score. Needs half of the places."""
+    out = {}
+    for name, block in day.groupby("stadium", sort=False):
+        block = block.set_index("place")[list(TEAMS)]
+        real = truth[name].reindex(block.index)
+        if real.notna().mean() < 0.5:
+            continue
+        miss = block.sub(real, axis=0)[real.notna()]
+        out[name] = (miss**2 if STADIUMS[name].kind == "yesno" else miss.abs()).mean(skipna=False)
+    return pd.DataFrame(out, index=list(TEAMS)).T
 
 
 def goals(errors: pd.DataFrame, home: str, away: str) -> tuple[list[str], list[str]]:
     """Stadiums won by each side. ``errors`` has stadiums as rows and teams as columns."""
-    h = errors[home].fillna(np.inf) if home in errors else pd.Series(np.inf, errors.index)
-    a = errors[away].fillna(np.inf) if away in errors else pd.Series(np.inf, errors.index)
+    h, a = (errors[t].fillna(np.inf) for t in (home, away))
     return list(errors.index[h < GOAL * a]), list(errors.index[a < GOAL * h])
 
 
-def standings(matches: list[dict], errors: dict[str, float]) -> list[dict]:
-    table = {t: dict(team=t, played=0, won=0, drawn=0, lost=0, gf=0, ga=0, points=0, form=[]) for t in TEAMS}
-    for m in matches:
-        hg, ag = len(m["home_goals"]), len(m["away_goals"])
-        for team, mine, theirs in ((m["home"], hg, ag), (m["away"], ag, hg)):
-            row = table[team]
-            result = "won" if mine > theirs else "lost" if mine < theirs else "drawn"
-            row["played"] += 1
-            row[result] += 1
-            row["gf"] += mine
-            row["ga"] += theirs
-            row["points"] += {"won": 3, "drawn": 1, "lost": 0}[result]
-            row["form"].append(result[0])
-    for t, row in table.items():
-        row["form"], row["error"] = row["form"][-5:], round(errors[t], 3) if t in errors else None
+def standings(days: list[pd.DataFrame]) -> list[dict]:
+    table = {t: dict(team=t, played=0, won=0, drawn=0, lost=0, gf=0, ga=0, points=0) for t in TEAMS}
+    teams = list(TEAMS)
+    for errors in days:
+        for i, home in enumerate(teams):
+            for away in teams[i + 1 :]:
+                hg, ag = map(len, goals(errors, home, away))
+                for team, mine, theirs in ((home, hg, ag), (away, ag, hg)):
+                    row, result = table[team], "won" if mine > theirs else "lost" if mine < theirs else "drawn"
+                    row["played"] += 1
+                    row[result] += 1
+                    row["gf"] += mine
+                    row["ga"] += theirs
+                    row["points"] += {"won": 3, "drawn": 1, "lost": 0}[result]
     return sorted(table.values(), key=lambda r: (-r["points"], r["ga"] - r["gf"], -r["gf"], r["team"]))
 
 
-def seasons(history: pd.DataFrame, forecasts: pd.DataFrame) -> list[dict]:
-    actual = history.pivot_table(index="ds", columns="series", values="y")
-    week = (actual - actual.shift(7)).abs().rolling(365, min_periods=90).mean().shift(2)
-    calendar, out = fixtures(list(TEAMS)), []
-    for phase in ("preseason", "live"):
-        rows = forecasts[forecasts["phase"] == phase]
-        if rows.empty:
-            continue
-        start = rows["target"].min()
-        for number_, block in rows.groupby((rows["target"] - start).dt.days // MATCHDAYS):
-            days, played, scaled = [], [], []
-            for target, day in block.groupby("target"):
-                index = (target - start).days % MATCHDAYS
-                truth = actual.loc[target].dropna() if target in actual.index else pd.Series(dtype=float)
-                wide = day.pivot_table(index="series", columns="team", values="value")
-                errors = wide.sub(truth, axis=0).abs().dropna(how="all")
-                complete = len(errors) >= 5
-                matches = []
-                for home, away in calendar[index]:
-                    hg, ag = goals(errors, home, away) if complete else (None, None)
-                    matches.append(dict(home=home, away=away, home_goals=hg, away_goals=ag))
-                if complete:
-                    played += matches
-                    scaled.append(errors.div(week.loc[target], axis=0).dropna(how="all"))
-                days.append(
-                    dict(day=index + 1, date=f"{target:%Y-%m-%d}", played=complete, matches=matches,
-                         issued=str(day["issued_at"].iloc[0]))
-                )  # fmt: skip
-            means = pd.concat(scaled).mean().to_dict() if scaled else {}
-            out.append(dict(phase=phase, number=int(number_) + 1, days=days, table=standings(played, means)))
+def read_days() -> dict[pd.Timestamp, pd.DataFrame]:
+    return {pd.Timestamp(p.stem): pd.read_csv(p) for p in sorted(DAYS.glob("*.csv"))}
+
+
+def seasons(history: pd.DataFrame, days: dict[pd.Timestamp, pd.DataFrame]) -> list[dict]:
+    """Preseason (number 0) and then one season every 22 days."""
+    blocks: dict[int, list] = {}
+    for target, day in days.items():
+        block = max(0, (target.date() - SEASON_START).days // MATCHDAYS + 1)
+        blocks.setdefault(block, []).append((target, day))
+    out = []
+    for block, played in sorted(blocks.items()):
+        rows, known = [], []
+        for i, (target, day) in enumerate(played):
+            errors = errors_of(day, outcomes(history, target))
+            if block:
+                i = (target.date() - SEASON_START).days % MATCHDAYS
+            row = dict(day=i + 1, date=f"{target:%Y-%m-%d}", issued=str(day["issued_at"].iloc[0]))
+            row |= dict(simulated=day["phase"].iloc[0] == "simulated", played=len(errors) >= OPEN)
+            if row["played"]:
+                known.append(errors)
+                values = errors.astype(object).where(errors.notna(), None)
+                row["errors"] = {k: [v if v is None else round(v, 4) for v in values.loc[k]] for k in values.index}
+            rows.append(row)
+        out.append(dict(number=block, days=rows, table=standings(known)))
     return out
 
 
-def build_site(history: pd.DataFrame, forecasts: pd.DataFrame) -> dict:
-    """Everything the web page needs in one small JSON file."""
-    recent = forecasts[forecasts["target"] >= forecasts["target"].max() - pd.Timedelta(days=21)]
-    actual = history[history["ds"] >= recent["target"].min() - pd.Timedelta(days=7)]
+def build_site(history: pd.DataFrame) -> dict:
+    """Everything the web page needs in one JSON file."""
+    days = read_days()
+    recent = {t: d.set_index(["stadium", "place"]) for t, d in days.items() if t > max(days) - pd.Timedelta(days=14)}
+    truth = {t: outcomes(history, t) for t in recent}
+    tidy = lambda v, dec: None if pd.isna(v) else round(float(v), dec)
     stadiums = {}
-    for name, label in STADIUMS.items():
-        y, f = actual[actual["series"] == name], recent[recent["series"] == name]
-        stadiums[name] = {
-            "label": label,
-            "actual": [[f"{d:%Y-%m-%d}", v] for d, v in zip(y["ds"], y["y"], strict=True)],
-            "forecasts": {
-                t: [[f"{d:%Y-%m-%d}", v] for d, v in zip(g["target"], g["value"], strict=True)]
-                for t, g in f.sort_values("target").groupby("team")
-            },
-        }
-    out = {
-        "updated": datetime.now(UTC).strftime("%Y-%m-%dT%H:%MZ"),
-        "teams": TEAMS,
-        "matchdays": MATCHDAYS,
-        "seasons": seasons(history, forecasts),
-        "stadiums": stadiums,
-    }
+    for name, s in STADIUMS.items():
+        scale, dec = (100, 0) if s.kind == "yesno" else (1, 1)
+        places = {}
+        for p in s.places:
+            said = {t: d.loc[(name, p)] if (name, p) in d.index else None for t, d in recent.items()}
+            places[p] = dict(
+                label=PLACES[p],
+                actual=[tidy(truth[t][name][p] * scale, dec) for t in recent],
+                said=[[None if row is None else tidy(row[k] * scale, dec) for row in said.values()] for k in TEAMS],
+            )
+        stadiums[name] = dict(label=s.label, kind=s.kind, unit=s.unit, places=places)
+    out = dict(
+        updated=datetime.now(UTC).strftime("%Y-%m-%dT%H:%MZ"), teams=TEAMS, matchdays=MATCHDAYS, goal=GOAL,
+        seasons=seasons(history, days), dates=[f"{t:%Y-%m-%d}" for t in recent], stadiums=stadiums,
+    )  # fmt: skip
     SITE.parent.mkdir(parents=True, exist_ok=True)
     SITE.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":"), allow_nan=False, default=str))
     return out

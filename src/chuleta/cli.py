@@ -70,7 +70,7 @@ def league():
     """Daily job of the live league: refresh data, issue tomorrow's forecasts, rebuild the table."""
     from .league import play
 
-    typer.echo(f"{len(play())} forecasts on file")
+    typer.echo(f"{play()} seasons on file")
 
 
 if __name__ == "__main__":
