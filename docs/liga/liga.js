@@ -40,15 +40,17 @@ const seasonTabs = () => data.seasons.length < 2 ? null
 
 function standings() {
   const s = data.seasons[season], rows = s.table
-  const head = ['', 'Equipo', 'PJ', 'G', 'E', 'P', 'Dif', 'Pt']
+  const rivals = Object.keys(data.teams).length - 1
+  const head = ['', 'Equipo', 'J', 'G', 'E', 'P', 'Dif', 'Pt']
   const widths = [3, 14, 4, 4, 3, 4, 4, 4]
   const t = el('table', {}, el('colgroup', {}, widths.map((w) => { const c = el('col'); c.style.width = w + 'ch'; return c })),
     el('thead', {}, el('tr', {}, head.map((h, i) => el('th', { textContent: h, className: i === 1 ? 'n' : '', scope: 'col' })))),
     el('tbody', {}, rows.map((r, i) => el('tr', { className: i === 0 ? 'lead' : i < 4 ? 'top' : i > rows.length - 4 ? 'low' : '' },
-      [i + 1, data.teams[r.team], r.played, r.won, r.drawn, r.lost, r.gf - r.ga, r.points].map((v, j) => el('td', { textContent: String(v).replace('-', '−'), className: j === 1 ? 'n' : '' }))))))
+      [i + 1, data.teams[r.team], r.played / rivals, r.won, r.drawn, r.lost, r.gf - r.ga, r.points].map((v, j) => el('td', { textContent: String(v).replace('-', '−'), className: j === 1 ? 'n' : '' }))))))
   const played = s.days.filter((d) => d.played).length, fake = s.days.filter((d) => d.simulated).length
   const lead = rows[0], out = [el('h1', { textContent: 'LIGA DE MODELOS' }), banner(), seasonTabs(), t]
   out.push(el('h2', { textContent: played ? `Tras ${played} de ${data.matchdays} jornadas` : 'La primera jornada se juega pronto' }))
+  if (played) out.push(el('p', {}, `Cada jornada (J) son ${rivals} partidos: todos contra todos.`))
   if (played) out.push(el('p', {}, `Manda ${data.teams[lead.team]} con ${lead.points} puntos. `, el('span', { className: 'y', textContent: 'Líder' }), ', ', el('span', { className: 'c', textContent: 'Champions' }), ' y ', el('span', { className: 'r', textContent: 'descenso' }), '.'))
   if (s.number && fake) out.push(el('p', { className: 'r', textContent: `Las jornadas 1 a ${fake} son una simulación hecha después.` }))
   return out
